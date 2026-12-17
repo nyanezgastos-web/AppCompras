@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="theme-color" content="#f2f2f7">
+<title>Compras</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@8.4.1/dist/ionic/ionic.esm.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.4.1/css/ionic.bundle.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.4.1/css/palettes/dark.class.css">
+<style>
+  :root { --ion-font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; }
+  .big { font-size: 40px; font-weight: 700; letter-spacing: -0.5px; margin: 4px 0 0; }
+  .muted { color: var(--ion-color-medium); font-size: 14px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--ion-color-primary); margin-top: 6px; }
+  .monto { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .hero { padding: 8px 20px 16px; }
+  .sec { padding: 18px 20px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--ion-color-medium); }
+  .hl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 14px; min-width: 0; }
+  .ion-palette-dark .card { background: #1c1c1e; }
+  :root:not(.ion-palette-dark) ion-content.grouped { --background: #f2f2f7; }
+  .card .k { font-size: 12px; color: var(--ion-color-medium); }
+  .card .v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card .s { font-size: 13px; color: var(--ion-color-medium); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .up { color: var(--ion-color-danger); } .down { color: var(--ion-color-success); }
+  .chart { margin: 0 16px; padding: 14px 12px 8px; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 140px; }
+  .bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .bars .f { width: 100%; border-radius: 4px 4px 0 0; background: var(--ion-color-primary); min-height: 2px; }
+  .bars .f.max { background: var(--ion-color-warning); }
+  .bars .l { font-size: 10px; color: var(--ion-color-medium); margin-top: 4px; height: 12px; }
+</style>
+</head>
+<body>
+<ion-app>
+  <ion-tabs>
+    <ion-tab tab="resumen"><div class="ion-page">
+      <ion-header collapse="condense"><ion-toolbar><ion-title>Resumen</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-refresher slot="fixed" id="ref1"><ion-refresher-content></ion-refresher-content></ion-refresher>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Resumen</ion-title></ion-toolbar></ion-header>
+        <div class="hero">
+          <ion-segment id="mesSeg" value="0">
+            <ion-segment-button value="1"><ion-label>Mes anterior</ion-label></ion-segment-button>
+            <ion-segment-button value="0"><ion-label>Este mes</ion-label></ion-segment-button>
+          </ion-segment>
+          <p class="big" id="total">$0</p>
+          <p class="muted" id="totalSub"></p>
+        </div>
+        <ion-list inset id="dupWrap" style="display:none">
+          <ion-item button id="dupBtn"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>
+            <ion-label><span id="dupLabel"></span></ion-label></ion-item>
+        </ion-list>
+        <ion-list inset id="catList"></ion-list>
+      </ion-content>
+    </div></ion-tab>
+
+    <ion-tab tab="compras"><div class="ion-page">
+      <ion-header collapse="condense"><ion-toolbar><ion-title>Compras</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-refresher slot="fixed" id="ref2"><ion-refresher-content></ion-refresher-content></ion-refresher>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Compras</ion-title></ion-toolbar>
+          <ion-toolbar><ion-searchbar id="buscar" placeholder="Buscar comercio"></ion-searchbar></ion-toolbar>
+        </ion-header>
+        <ion-list id="comprasList"></ion-list>
+        <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+          <ion-fab-button id="addBtn"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/add.svg"></ion-icon></ion-fab-button>
+        </ion-fab>
+      </ion-content>
+    </div></ion-tab>
+
+    <ion-tab tab="analisis"><div class="ion-page">
+      <ion-header collapse="condense"><ion-toolbar><ion-title>Análisis</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen class="grouped">
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Análisis</ion-title></ion-toolbar></ion-header>
+        <div class="hero" style="padding-bottom:4px">
+          <ion-segment id="mesSeg2" value="0">
+            <ion-segment-button value="1"><ion-label>Mes anterior</ion-label></ion-segment-button>
+            <ion-segment-button value="0"><ion-label>Este mes</ion-label></ion-segment-button>
+          </ion-segment>
+        </div>
+        <div class="sec">Highlights</div>
+        <div class="hl" id="hl"></div>
+        <div class="sec">Gasto por día del mes</div>
+        <div class="card chart"><div class="bars" id="chDias"></div></div>
+        <div class="sec">Por día de la semana (total del mes)</div>
+        <div class="card chart"><div class="bars" id="chSemana"></div></div>
+        <div class="sec">Comercios donde más gastas</div>
+        <ion-list inset id="topCom"></ion-list>
+        <div class="sec">Productos donde más gastas (boletas)</div>
+        <ion-list inset id="topProd"></ion-list>
+        <div style="height:24px"></div>
+      </ion-content>
+    </div></ion-tab>
+
+    <ion-tab tab="ajustes"><div class="ion-page">
+      <ion-header collapse="condense"><ion-toolbar><ion-title>Ajustes</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Ajustes</ion-title></ion-toolbar></ion-header>
+        <ion-list inset>
+          <ion-item><ion-input id="cfgUrl" label="URL API" label-placement="stacked" placeholder="https://script.google.com/macros/s/.../exec"></ion-input></ion-item>
+          <ion-item><ion-input id="cfgToken" label="Token" label-placement="stacked" type="password"></ion-input></ion-item>
+        </ion-list>
+        <ion-list inset>
+          <ion-item button id="saveCfg"><ion-label color="primary">Guardar</ion-label></ion-item>
+          <ion-item button id="syncBtn"><ion-label color="primary">Leer correos ahora</ion-label></ion-item>
+        </ion-list>
+        <ion-list inset>
+          <ion-item button id="expMes"><ion-label color="primary">Exportar este mes (CSV)</ion-label></ion-item>
+          <ion-item button id="expTodo"><ion-label color="primary">Exportar todo (CSV)</ion-label></ion-item>
+          <ion-item button id="expProd"><ion-label color="primary">Exportar productos de boletas (CSV)</ion-label></ion-item>
+        </ion-list>
+        <ion-list inset>
+          <ion-item><ion-select id="tema" label="Apariencia" interface="action-sheet" value="sistema">
+            <ion-select-option value="sistema">Según el sistema</ion-select-option>
+            <ion-select-option value="claro">Claro</ion-select-option>
+            <ion-select-option value="oscuro">Oscuro</ion-select-option>
+          </ion-select></ion-item>
+        </ion-list>
+      </ion-content>
+    </div></ion-tab>
+
+    <ion-tab-bar slot="bottom">
+      <ion-tab-button tab="resumen"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/pie-chart.svg"></ion-icon><ion-label>Resumen</ion-label></ion-tab-button>
+      <ion-tab-button tab="compras"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/receipt.svg"></ion-icon><ion-label>Compras</ion-label></ion-tab-button>
+      <ion-tab-button tab="analisis"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/bar-chart.svg"></ion-icon><ion-label>Análisis</ion-label></ion-tab-button>
+      <ion-tab-button tab="ajustes"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/settings.svg"></ion-icon><ion-label>Ajustes</ion-label></ion-tab-button>
+    </ion-tab-bar>
+  </ion-tabs>
+
+  <ion-modal id="editModal">
+    <ion-header><ion-toolbar>
+      <ion-buttons slot="start"><ion-button id="cancelEdit">Cancelar</ion-button></ion-buttons>
+      <ion-title id="editTitle">Nueva compra</ion-title>
+      <ion-buttons slot="end"><ion-button id="saveEdit" strong>Guardar</ion-button></ion-buttons>
+    </ion-toolbar></ion-header>
+    <ion-content class="ion-padding grouped">
+      <ion-list inset>
+        <ion-item><ion-input id="fMonto" label="Monto" type="number" inputmode="numeric" placeholder="0"></ion-input></ion-item>
+        <ion-item><ion-input id="fComercio" label="Comercio" placeholder="Ej. Lider"></ion-input></ion-item>
+        <ion-item><ion-select id="fCat" label="Categoría" interface="action-sheet"></ion-select></ion-item>
+        <ion-item><ion-input id="fFecha" label="Fecha" type="datetime-local"></ion-input></ion-item>
+        <ion-item><ion-input id="fNota" label="Nota" placeholder="Opcional"></ion-input></ion-item>
+      </ion-list>
+      <div id="itemsWrap" style="display:none">
+        <div class="sec" style="padding-left:20px">Detalle de la boleta</div>
+        <ion-list inset id="itemsList"></ion-list>
+      </div>
+      <ion-list inset id="alertWrap" style="display:none">
+        <ion-item lines="none"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">Puede ser la misma compra que anotaste a mano y que después llegó por correo, o al revés.</ion-label></ion-item>
+        <ion-item button id="notDupBtn"><ion-label color="primary">No es duplicado</ion-label></ion-item>
+      </ion-list>
+      <ion-list inset id="delWrap"><ion-item button id="delBtn"><ion-label color="danger">Eliminar compra</ion-label></ion-item></ion-list>
+    </ion-content>
+  </ion-modal>
+  <ion-toast id="toast" duration="2000"></ion-toast>
+</ion-app>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const limpio = s => String(s).replace(/^(TUU|MERPAGO|MERCADOPAGO|MP|SUMUP|GETNET|FLOW|KLAP|PAYU|DLOCAL|PAYPAL)\s*[*\-:.]?\s*/i, '');
+const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
+let cfg = store.get('cfg', { url: '', token: '' });
+let data = store.get('data', { compras: [], categorias: ['Otros'], items: [] });
+const itemsDe = id => (data.items || []).filter(it => it.compraId === id);
+let editing = null;
+
+function toast(msg) { $('toast').message = msg; $('toast').present(); }
+
+async function api(params = {}) {
+  if (!cfg.url) { toast('Configura la URL en Ajustes'); return null; }
+  const q = new URLSearchParams({ token: cfg.token, ...params });
+  const r = await fetch(cfg.url + '?' + q);
+  return r.json();
+}
+async function post(body) {
+  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+                                    body: JSON.stringify({ token: cfg.token, ...body }) });
+  return r.json();
+}
+
+let onlyDups = false;
+
+async function load(params) {
+  try {
+    const res = await api(params);
+    if (res && !res.error) {
+      data = res; store.set('data', data); render();
+      const s = res.sync;
+      if (s && (s.nuevas || s.omitidas))
+        toast(`${s.nuevas} compras nuevas` + (s.omitidas ? `, ${s.omitidas} repetidas omitidas` : ''));
+    }
+    else if (res) toast('Error: ' + res.error);
+  } catch { toast('Sin conexión, mostrando datos guardados'); }
+}
+
+function monthOf(offset) {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - offset);
+  return d.toISOString().slice(0, 7);
+}
+
+function renderResumen() {
+  const mes = monthOf(+$('mesSeg').value);
+  const items = data.compras.filter(c => c.fecha.startsWith(mes));
+  const total = items.reduce((s, c) => s + c.monto, 0);
+  $('total').textContent = clp(total);
+  $('totalSub').textContent = `${items.length} compras`;
+  const byCat = {};
+  items.forEach(c => byCat[c.categoria] = (byCat[c.categoria] || 0) + c.monto);
+  const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  $('catList').innerHTML = rows.map(([cat, v]) => `
+    <ion-item><ion-label>
+      <div style="display:flex;justify-content:space-between"><span>${cat}</span><span class="monto">${clp(v)}</span></div>
+      <div class="bar" style="width:${total ? (v / total * 100) : 0}%"></div>
+    </ion-label></ion-item>`).join('') || '<ion-item><ion-label class="muted">Sin compras este mes</ion-label></ion-item>';
+  const nDup = data.compras.filter(c => c.alerta).length;
+  $('dupWrap').style.display = nDup ? '' : 'none';
+  $('dupLabel').textContent = `${nDup} posible${nDup > 1 ? 's' : ''} duplicado${nDup > 1 ? 's' : ''} por revisar`;
+}
+
+function renderCompras() {
+  const q = ($('buscar').value || '').toLowerCase();
+  const items = data.compras.filter(c => c.comercio.toLowerCase().includes(q) && (!onlyDups || c.alerta));
+  const groups = {};
+  items.forEach(c => (groups[c.fecha.slice(0, 10)] ||= []).push(c));
+  $('comprasList').innerHTML = Object.entries(groups).map(([day, list]) => {
+    const label = new Date(day + 'T12:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+    return `<ion-item-divider sticky><ion-label>${label}</ion-label></ion-item-divider>` +
+      list.map(c => `
+      <ion-item button data-id="${c.id}">
+        ${c.alerta ? '<ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>' : ''}
+        <ion-label><h2>${limpio(c.comercio)}</h2><p>${c.categoria}${c.origen === 'manual' ? ' · manual' : ''}${itemsDe(c.id).length ? ' · boleta' : ''}${c.alerta ? ' · <span style="color:var(--ion-color-warning-shade)">posible duplicado</span>' : ''}</p></ion-label>
+        <ion-note slot="end" class="monto">${clp(c.monto)}</ion-note>
+      </ion-item>`).join('');
+  }).join('');
+  $('comprasList').querySelectorAll('ion-item[data-id]').forEach(el =>
+    el.addEventListener('click', () => openEdit(data.compras.find(c => c.id === el.dataset.id))));
+}
+
+
+/* ---------- Tema ---------- */
+const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+function aplicarTema() {
+  const t = store.get('tema', 'sistema');
+  const dark = t === 'oscuro' || (t === 'sistema' && mqDark.matches);
+  document.documentElement.classList.toggle('ion-palette-dark', dark);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#f2f2f7';
+}
+mqDark.addEventListener?.('change', aplicarTema);
+aplicarTema();
+
+/* ---------- Análisis ---------- */
+const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const DIAS_L = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const k = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
+
+function barras(el, vals, labels, title) {
+  const max = Math.max(...vals, 1), iMax = vals.indexOf(Math.max(...vals));
+  el.innerHTML = vals.map((v, i) => `<div class="b" title="${title(i)}: ${clp(v)}">
+      <div class="f ${i === iMax && v > 0 ? 'max' : ''}" style="height:${v / max * 100}%"></div>
+      <div class="l">${labels[i]}</div></div>`).join('');
+}
+
+function renderAnalisis() {
+  const off = +$('mesSeg2').value, mes = monthOf(off), prev = monthOf(off + 1);
+  const items = data.compras.filter(c => c.fecha.startsWith(mes));
+  const total = items.reduce((s, c) => s + c.monto, 0);
+  const totalPrev = data.compras.filter(c => c.fecha.startsWith(prev)).reduce((s, c) => s + c.monto, 0);
+  const [y, m] = mes.split('-').map(Number);
+  const diasMes = new Date(y, m, 0).getDate();
+  const hoy = new Date(), esActual = off === 0;
+  const diasTranscurridos = esActual ? hoy.getDate() : diasMes;
+
+  // por día del mes
+  const porDia = Array(diasMes).fill(0);
+  items.forEach(c => porDia[+c.fecha.slice(8, 10) - 1] += c.monto);
+  barras($('chDias'), porDia, porDia.map((_, i) => (i + 1) % 5 === 0 || i === 0 ? i + 1 : ''), i => `${i + 1}/${m}`);
+
+  // por día de la semana
+  const porSem = Array(7).fill(0);
+  items.forEach(c => porSem[(new Date(c.fecha).getDay() + 6) % 7] += c.monto);
+  barras($('chSemana'), porSem, DIAS, i => DIAS_L[i]);
+
+  // top comercios
+  const porCom = {};
+  items.forEach(c => { const n = limpio(c.comercio).toUpperCase(); (porCom[n] ||= { t: 0, n: 0 }); porCom[n].t += c.monto; porCom[n].n++; });
+  const top = Object.entries(porCom).sort((a, b) => b[1].t - a[1].t);
+  $('topCom').innerHTML = top.slice(0, 5).map(([n, v]) => `<ion-item><ion-label><h2>${n}</h2><p>${v.n} compra${v.n > 1 ? 's' : ''}</p></ion-label>
+      <ion-note slot="end" class="monto">${clp(v.t)}</ion-note></ion-item>`).join('') ||
+    '<ion-item><ion-label class="muted">Sin compras</ion-label></ion-item>';
+
+  // top productos (boletas)
+  const porProd = {};
+  (data.items || []).filter(it => it.fecha.startsWith(mes)).forEach(it => {
+    (porProd[it.producto] ||= { t: 0, n: 0 }); porProd[it.producto].t += it.precio; porProd[it.producto].n += it.cantidad || 1; });
+  $('topProd').innerHTML = Object.entries(porProd).filter(([, v]) => v.t > 0).sort((a, b) => b[1].t - a[1].t).slice(0, 10)
+    .map(([n, v]) => `<ion-item><ion-label><h2>${n}</h2><p>${v.n} unidad${v.n > 1 ? 'es' : ''}</p></ion-label>
+      <ion-note slot="end" class="monto">${clp(v.t)}</ion-note></ion-item>`).join('') ||
+    '<ion-item><ion-label class="muted ion-text-wrap">Sube una boleta con el Atajo para ver productos</ion-label></ion-item>';
+
+  // highlights
+  const iDia = porDia.indexOf(Math.max(...porDia));
+  const mayor = items.reduce((a, c) => !a || c.monto > a.monto ? c : a, null);
+  const frec = Object.entries(porCom).sort((a, b) => b[1].n - a[1].n)[0];
+  const iSem = porSem.indexOf(Math.max(...porSem));
+  const delta = totalPrev ? (total / (esActual ? totalPrev * diasTranscurridos / new Date(y, m - 1, 0).getDate() : totalPrev) - 1) * 100 : null;
+  const proy = esActual ? total / Math.max(diasTranscurridos, 1) * diasMes : null;
+  const cards = [
+    ['Promedio diario', clp(total / Math.max(diasTranscurridos, 1)), `${items.length} compras en ${diasTranscurridos} días`],
+    esActual ? ['Proyección del mes', clp(proy), 'al ritmo actual'] : ['Total del mes', clp(total), `${items.length} compras`],
+    ['Día que más gastaste', items.length ? `${iDia + 1}/${m}` : '—', items.length ? clp(porDia[iDia]) : ''],
+    ['Compra más grande', mayor ? clp(mayor.monto) : '—', mayor ? limpio(mayor.comercio) : ''],
+    ['Comercio más frecuente', frec ? `${frec[1].n} veces` : '—', frec ? frec[0] : ''],
+    ['Día de la semana', items.length ? DIAS_L[iSem] : '—', items.length ? 'el que más gastas' : ''],
+  ];
+  if (delta !== null) cards.splice(1, 0, ['Vs mes anterior', `<span class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(0)}%</span>`, esActual ? 'al mismo día' : 'total del mes']);
+  $('hl').innerHTML = cards.map(([kk, v, sub]) => `<div class="card"><div class="k">${kk}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
+}
+
+/* ---------- Exportar ---------- */
+async function exportarProductos() {
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\ufeff' + ['fecha;comercio;producto;cantidad;precio']
+    .concat((data.items || []).map(it => [it.fecha.slice(0, 10), limpio(it.comercio), it.producto, it.cantidad, it.precio].map(esc).join(';'))).join('\n');
+  await compartirCsv(csv, 'productos.csv');
+}
+
+async function compartirCsv(csv, name) {
+  const file = new File([csv], name, { type: 'text/csv' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function exportar(soloMes) {
+  const mes = monthOf(0);
+  const rows = data.compras.filter(c => !soloMes || c.fecha.startsWith(mes));
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\ufeff' + ['fecha;hora;comercio;monto;categoria;origen;nota;alerta']
+    .concat(rows.map(c => [c.fecha.slice(0, 10), c.fecha.slice(11, 16), limpio(c.comercio), c.monto,
+                           c.categoria, c.origen, c.nota, c.alerta].map(esc).join(';'))).join('\n');
+  await compartirCsv(csv, `compras_${soloMes ? mes : 'todo'}.csv`);
+}
+
+function render() { renderResumen(); renderCompras(); renderAnalisis(); }
+
+function openEdit(c) {
+  editing = c || null;
+  $('editTitle').textContent = c ? 'Editar compra' : 'Nueva compra';
+  $('delWrap').style.display = c ? '' : 'none';
+  $('alertWrap').style.display = c && c.alerta ? '' : 'none';
+  const its = c ? itemsDe(c.id) : [];
+  $('itemsWrap').style.display = its.length ? '' : 'none';
+  $('itemsList').innerHTML = its.map(it => `<ion-item><ion-label class="ion-text-wrap">${it.producto}${it.cantidad > 1 ? ` <span class="muted">×${it.cantidad}</span>` : ''}</ion-label>
+      <ion-note slot="end" class="monto">${clp(it.precio)}</ion-note></ion-item>`).join('');
+  $('fCat').innerHTML = (c ? '' : '<ion-select-option value="">Automática</ion-select-option>') +
+    data.categorias.map(x => `<ion-select-option value="${x}">${x}</ion-select-option>`).join('');
+  $('fMonto').value = c ? c.monto : '';
+  $('fComercio').value = c ? c.comercio : '';
+  $('fCat').value = c ? c.categoria : '';
+  $('fFecha').value = c ? c.fecha : new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  $('fNota').value = c ? (c.nota || '') : '';
+  $('editModal').present();
+}
+
+async function saveEdit() {
+  const compra = { id: editing?.id, monto: Number($('fMonto').value), comercio: $('fComercio').value,
+                   categoria: $('fCat').value, fecha: $('fFecha').value, nota: $('fNota').value };
+  if (!compra.monto || !compra.comercio) return toast('Falta monto o comercio');
+  $('editModal').dismiss();
+  const res = await post({ action: editing ? 'update' : 'add', compra });
+  if (res && res.alerta) toast('Guardada, pero parece repetida. Quedó marcada para revisar.');
+  load();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  $('cfgUrl').value = cfg.url; $('cfgToken').value = cfg.token;
+  $('saveCfg').onclick = () => { cfg = { url: $('cfgUrl').value.trim(), token: $('cfgToken').value }; store.set('cfg', cfg); toast('Guardado'); load(); };
+  $('syncBtn').onclick = () => { toast('Leyendo correos…'); load({ action: 'sync' }); };
+  $('addBtn').onclick = () => openEdit();
+  $('cancelEdit').onclick = () => $('editModal').dismiss();
+  $('saveEdit').onclick = saveEdit;
+  $('delBtn').onclick = async () => { $('editModal').dismiss(); await post({ action: 'delete', compra: { id: editing.id } }); load(); };
+  $('notDupBtn').onclick = async () => {
+    $('editModal').dismiss();
+    await post({ action: 'update', compra: { ...editing, alerta: '' } });
+    load();
+  };
+  $('dupBtn').onclick = () => {
+    onlyDups = true; renderCompras();
+    document.querySelector('ion-tabs').select('compras');
+    toast('Mostrando solo posibles duplicados. Busca o refresca para ver todo.');
+  };
+  $('buscar').addEventListener('ionFocus', () => { if (onlyDups) { onlyDups = false; renderCompras(); } });
+  $('mesSeg').addEventListener('ionChange', renderResumen);
+  $('mesSeg2').addEventListener('ionChange', renderAnalisis);
+  $('expMes').onclick = () => exportar(true);
+  $('expTodo').onclick = () => exportar(false);
+  $('expProd').onclick = exportarProductos;
+  $('tema').value = store.get('tema', 'sistema');
+  $('tema').addEventListener('ionChange', e => { store.set('tema', e.detail.value); aplicarTema(); });
+  $('buscar').addEventListener('ionInput', renderCompras);
+  ['ref1', 'ref2'].forEach(id => $(id).addEventListener('ionRefresh', async e => { onlyDups = false; await load({ action: 'sync' }); e.target.complete(); }));
+  // Lee los correos cada vez que se abre la app o se vuelve a ella.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load({ action: 'sync' }); });
+  render(); load({ action: 'sync' });
+});
+</script>
+</body>
+</html>
