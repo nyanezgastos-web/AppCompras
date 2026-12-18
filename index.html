@@ -413,7 +413,7 @@ function renderAnalisis() {
   const rango = rangoSel;
   const meses = serieMeses(rango, rango ? Math.max(0, off - Math.floor(rango / 2)) : 0);
   const valsMes = meses.map(k => ag[k]?.total || 0);
-  const cerrados = valsMes.filter((v, i) => meses[i] !== monthOf(0));
+  const cerrados = valsMes.filter((v, i) => meses[i] !== monthOf(0) && v > 0);   // meses sin datos no cuentan
   const avgMes = cerrados.length ? cerrados.reduce((a, b) => a + b, 0) / cerrados.length : 0;
   lineChart($('lcMes'), $('tipMes'), meses, valsMes, { sel: mes, avg: avgMes, onPick: k => setMes(offDe(k)) });
   // categorías mes a mes (12 meses hasta el mes elegido)
@@ -422,7 +422,7 @@ function renderAnalisis() {
   const filas = cats.map(cat => {
     const serie = m12.map(k => ag[k]?.cats[cat] || 0);
     const actual = serie[serie.length - 1];
-    const previos = serie.slice(0, -1).filter((v, i) => ag[m12[i]]);
+    const previos = serie.slice(0, -1).filter(v => v > 0);   // solo meses en que hubo gasto en la categoría
     const prom = previos.length ? previos.reduce((a, b) => a + b, 0) / previos.length : 0;
     return { cat, serie, actual, prom, d: prom ? (actual / prom - 1) * 100 : null };
   }).sort((a, b) => b.actual - a.actual || b.prom - a.prom);
@@ -521,7 +521,7 @@ function renderCat() {
   $('catTitle').textContent = cat;
   const meses = serieMeses(12, Math.max(0, mesSel - 5));
   const vals = meses.map(k => ag[k]?.cats[cat] || 0);
-  const hist = Object.keys(ag).filter(k => k !== monthOf(0)).map(k => ag[k].cats[cat] || 0);
+  const hist = Object.keys(ag).filter(k => k !== monthOf(0)).map(k => ag[k].cats[cat] || 0).filter(v => v > 0);
   const prom = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : 0;
   const items = data.compras.filter(c => c.categoria === cat && c.fecha.startsWith(mes)).sort((a, b) => b.fecha.localeCompare(a.fecha));
   const total = items.reduce((s, c) => s + c.monto, 0);
