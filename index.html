@@ -32,6 +32,17 @@
   .bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
   .bars .f { width: 100%; border-radius: 4px 4px 0 0; background: var(--ion-color-primary); min-height: 2px; }
   .bars .f.max { background: var(--ion-color-warning); }
+  .mesnav { display: flex; align-items: center; justify-content: space-between; background: rgba(118,118,128,.12); border-radius: 10px; }
+  .mesnav .mLabel { font-weight: 600; font-size: 16px; text-transform: capitalize; }
+  .mesnav ion-button { --padding-start: 10px; --padding-end: 10px; margin: 0; }
+  .mesnav ion-button[disabled] { opacity: .25; }
+  .lc { position: relative; }
+  .lc svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+  .lc .tip { font-size: 13px; color: var(--ion-color-medium); min-height: 18px; margin-bottom: 4px; }
+  .lc .tip b { color: var(--ion-text-color, #000); font-variant-numeric: tabular-nums; }
+  .catrow .spark { width: 84px; height: 28px; flex: none; margin: 0 10px; }
+  .catrow .meta { font-size: 12px; }
+  .chip-seg { padding: 0 16px 8px; }
   .bars .l { font-size: 10px; color: var(--ion-color-medium); margin-top: 4px; height: 12px; }
 </style>
 </head>
@@ -44,17 +55,18 @@
         <ion-refresher slot="fixed" id="ref1"><ion-refresher-content></ion-refresher-content></ion-refresher>
         <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Resumen</ion-title></ion-toolbar></ion-header>
         <div class="hero">
-          <ion-segment id="mesSeg" value="0">
-            <ion-segment-button value="1"><ion-label>Mes anterior</ion-label></ion-segment-button>
-            <ion-segment-button value="0"><ion-label>Este mes</ion-label></ion-segment-button>
-          </ion-segment>
+          <div class="mesnav"><ion-button fill="clear" class="mPrev" aria-label="Mes anterior"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-back.svg"></ion-icon></ion-button>
+            <span class="mLabel"></span>
+            <ion-button fill="clear" class="mNext" aria-label="Mes siguiente"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-forward.svg"></ion-icon></ion-button></div>
           <p class="big" id="total">$0</p>
           <p class="muted" id="totalSub"></p>
         </div>
+        <div class="card chart lc" style="margin:0 16px"><div class="tip" id="tipRes"></div><div id="lcRes"></div></div>
         <ion-list inset id="dupWrap" style="display:none">
           <ion-item button id="dupBtn"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>
             <ion-label><span id="dupLabel"></span></ion-label></ion-item>
         </ion-list>
+        <div class="sec">Por categoría · toca una para ver el detalle</div>
         <ion-list inset id="catList"></ion-list>
       </ion-content>
     </div></ion-tab>
@@ -78,11 +90,19 @@
       <ion-content fullscreen class="grouped">
         <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Análisis</ion-title></ion-toolbar></ion-header>
         <div class="hero" style="padding-bottom:4px">
-          <ion-segment id="mesSeg2" value="0">
-            <ion-segment-button value="1"><ion-label>Mes anterior</ion-label></ion-segment-button>
-            <ion-segment-button value="0"><ion-label>Este mes</ion-label></ion-segment-button>
-          </ion-segment>
+          <div class="mesnav"><ion-button fill="clear" class="mPrev" aria-label="Mes anterior"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-back.svg"></ion-icon></ion-button>
+            <span class="mLabel"></span>
+            <ion-button fill="clear" class="mNext" aria-label="Mes siguiente"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-forward.svg"></ion-icon></ion-button></div>
         </div>
+        <div class="sec">Gasto mes a mes</div>
+        <div class="chip-seg"><ion-segment id="rango" value="12">
+          <ion-segment-button value="6"><ion-label>6 meses</ion-label></ion-segment-button>
+          <ion-segment-button value="12"><ion-label>12 meses</ion-label></ion-segment-button>
+          <ion-segment-button value="0"><ion-label>Todo</ion-label></ion-segment-button>
+        </ion-segment></div>
+        <div class="card chart lc"><div class="tip" id="tipMes"></div><div id="lcMes"></div></div>
+        <div class="sec">Categorías mes a mes · vs su promedio</div>
+        <ion-list inset id="catTrend"></ion-list>
         <div class="sec">Highlights</div>
         <div class="hl" id="hl"></div>
         <div class="sec">Gasto por día del mes</div>
@@ -110,7 +130,7 @@
           <ion-item button id="syncBtn"><ion-label color="primary">Leer correos ahora</ion-label></ion-item>
         </ion-list>
         <ion-list inset>
-          <ion-item button id="expMes"><ion-label color="primary">Exportar este mes (CSV)</ion-label></ion-item>
+          <ion-item button id="expMes"><ion-label color="primary">Exportar mes seleccionado (CSV)</ion-label></ion-item>
           <ion-item button id="expTodo"><ion-label color="primary">Exportar todo (CSV)</ion-label></ion-item>
           <ion-item button id="expProd"><ion-label color="primary">Exportar productos de boletas (CSV)</ion-label></ion-item>
         </ion-list>
@@ -156,6 +176,27 @@
         <ion-item button id="notDupBtn"><ion-label color="primary">No es duplicado</ion-label></ion-item>
       </ion-list>
       <ion-list inset id="delWrap"><ion-item button id="delBtn"><ion-label color="danger">Eliminar compra</ion-label></ion-item></ion-list>
+    </ion-content>
+  </ion-modal>
+  <ion-modal id="catModal">
+    <ion-header><ion-toolbar>
+      <ion-buttons slot="start"><ion-button id="catClose">Cerrar</ion-button></ion-buttons>
+      <ion-title id="catTitle">Categoría</ion-title>
+    </ion-toolbar></ion-header>
+    <ion-content class="grouped">
+      <div class="hero" style="padding-top:14px">
+        <div class="mesnav"><ion-button fill="clear" class="mPrev" aria-label="Mes anterior"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-back.svg"></ion-icon></ion-button>
+            <span class="mLabel"></span>
+            <ion-button fill="clear" class="mNext" aria-label="Mes siguiente"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-forward.svg"></ion-icon></ion-button></div>
+        <p class="big" id="catTotal">$0</p>
+        <p class="muted" id="catSub"></p>
+      </div>
+      <div class="card chart lc" style="margin:0 16px"><div class="tip" id="tipCat"></div><div id="lcCat"></div></div>
+      <div class="sec">Comercios en esta categoría</div>
+      <ion-list inset id="catCom"></ion-list>
+      <div class="sec">Compras del mes</div>
+      <ion-list inset id="catCompras"></ion-list>
+      <div style="height:24px"></div>
     </ion-content>
   </ion-modal>
   <ion-toast id="toast" duration="6000"></ion-toast>
@@ -206,12 +247,102 @@ async function load(params) {
 }
 
 function monthOf(offset) {
-  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - offset);
-  return d.toISOString().slice(0, 7);
+  const d = new Date(); const t = new Date(d.getFullYear(), d.getMonth() - offset, 1);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/* ---------- Mes seleccionado (compartido por Resumen, Análisis y detalle) ---------- */
+let mesSel = 0;           // 0 = mes actual, 1 = anterior, ...
+let catSel = null;        // categoría abierta en el detalle
+let rangoSel = 12;        // meses en el gráfico mes a mes (0 = todo)
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const mesCorto = k => MESES[+k.slice(5) - 1] + (k.slice(5) === '01' ? ' ' + k.slice(2, 4) : '');
+const mesLargo = k => MESES_L[+k.slice(5) - 1] + ' ' + k.slice(0, 4);
+const offDe = k => { const d = new Date(); return (d.getFullYear() - +k.slice(0, 4)) * 12 + d.getMonth() + 1 - +k.slice(5); };
+function mesMasAntiguo() {
+  return data.compras.reduce((a, c) => c.fecha < a ? c.fecha : a, monthOf(0)).slice(0, 7);
+}
+function setMes(off) {
+  mesSel = Math.max(0, Math.min(off, offDe(mesMasAntiguo())));
+  render();
+}
+function pintarNav() {
+  document.querySelectorAll('.mesnav').forEach(n => {
+    n.querySelector('.mLabel').textContent = mesLargo(monthOf(mesSel));
+    n.querySelector('.mNext').disabled = mesSel === 0;
+    n.querySelector('.mPrev').disabled = mesSel >= offDe(mesMasAntiguo());
+  });
+}
+
+/* ---------- Agregados por mes ---------- */
+function agregados() {
+  const porMes = {};
+  data.compras.forEach(c => {
+    const k = c.fecha.slice(0, 7);
+    const a = (porMes[k] ||= { total: 0, n: 0, cats: {} });
+    a.total += c.monto; a.n++;
+    a.cats[c.categoria] = (a.cats[c.categoria] || 0) + c.monto;
+  });
+  return porMes;
+}
+function serieMeses(n, finOff = 0) {           // n meses terminando en finOff; n = 0 -> todo el historial
+  const desde = n ? finOff + n - 1 : Math.max(offDe(mesMasAntiguo()), finOff);
+  const out = [];
+  for (let o = desde; o >= finOff; o--) out.push(monthOf(o));
+  return out;
+}
+
+/* ---------- Gráfico de línea (SVG propio, sin librerías) ---------- */
+function lineChart(el, tip, meses, vals, { sel, avg, onPick, color = 'var(--ion-color-primary)' } = {}) {
+  const W = 340, H = 150, L = 38, R = 8, T = 10, B = 22;
+  const max = Math.max(...vals, avg || 0, 1) * 1.1;
+  const x = i => L + (meses.length < 2 ? (W - L - R) / 2 : i * (W - L - R) / (meses.length - 1));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const pts = vals.map((v, i) => [x(i), y(v)]);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = path + ` L${x(vals.length - 1).toFixed(1)} ${H - B} L${x(0).toFixed(1)} ${H - B} Z`;
+  const grid = [0, .5, 1].map(f => { const v = max / 1.1 * f; return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/>
+      <text x="${L - 6}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${k(v)}</text>`; }).join('');
+  const paso = Math.ceil(meses.length / 6);
+  const xl = meses.map((m, i) => (i % paso === 0 || i === meses.length - 1) && (i === meses.length - 1 || meses.length - 1 - i >= paso / 2)
+    ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".55">${mesCorto(m)}</text>` : '').join('');
+  const iSel = meses.indexOf(sel);
+  const avgL = avg ? `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ion-color-warning)" stroke-dasharray="4 3" stroke-width="1.5"/>` : '';
+  const dots = meses.length <= 24 ? pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === iSel ? 5 : 2.5}" fill="${i === iSel ? color : 'var(--ion-background-color, #fff)'}" stroke="${color}" stroke-width="1.5"/>`).join('')
+    : (iSel >= 0 ? `<circle cx="${pts[iSel][0]}" cy="${pts[iSel][1]}" r="5" fill="${color}"/>` : '');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="color:var(--ion-text-color,#000)">${grid}
+    <path d="${area}" fill="${color}" opacity=".10"/>${avgL}
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${xl}
+    <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="currentColor" opacity="0"/></svg>`;
+  const svg = el.querySelector('svg');
+  const show = i => {
+    const prom = avg ? ` · promedio ${clp(avg)}` : '';
+    tip.innerHTML = `${mesLargo(meses[i])}${meses[i] === monthOf(0) ? ' (en curso)' : ''}: <b>${clp(vals[i])}</b>${prom}`;
+    const c = svg.querySelector('.cur'); c.setAttribute('x1', x(i)); c.setAttribute('x2', x(i)); c.setAttribute('opacity', '.3');
+  };
+  const idx = ev => {
+    const r = svg.getBoundingClientRect(), px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    let b = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - px) < Math.abs(pts[b][0] - px)) b = i; }); return b;
+  };
+  svg.addEventListener('pointermove', e => show(idx(e)));
+  svg.addEventListener('click', e => { const i = idx(e); show(i); onPick && onPick(meses[i]); });
+  show(iSel >= 0 ? iSel : vals.length - 1);
+}
+
+function sparkline(vals, color = 'var(--ion-color-primary)') {
+  const W = 84, H = 28, max = Math.max(...vals, 1);
+  const pts = vals.map((v, i) => `${(i * (W - 4) / Math.max(vals.length - 1, 1) + 2).toFixed(1)},${(H - 3 - (H - 6) * v / max).toFixed(1)}`).join(' ');
+  const last = pts.split(' ').pop().split(',');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${color}"/></svg>`;
 }
 
 function renderResumen() {
-  const mes = monthOf(+$('mesSeg').value);
+  pintarNav();
+  const mes = monthOf(mesSel);
+  const ag = agregados(), meses12 = serieMeses(12, Math.max(0, mesSel - 5));
+  lineChart($('lcRes'), $('tipRes'), meses12, meses12.map(k => ag[k]?.total || 0), { sel: mes, onPick: k => setMes(offDe(k)) });
   const items = data.compras.filter(c => c.fecha.startsWith(mes));
   const total = items.reduce((s, c) => s + c.monto, 0);
   $('total').textContent = clp(total);
@@ -220,10 +351,11 @@ function renderResumen() {
   items.forEach(c => byCat[c.categoria] = (byCat[c.categoria] || 0) + c.monto);
   const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
   $('catList').innerHTML = rows.map(([cat, v]) => `
-    <ion-item><ion-label>
+    <ion-item button detail data-cat="${cat}"><ion-label>
       <div style="display:flex;justify-content:space-between"><span>${cat}</span><span class="monto">${clp(v)}</span></div>
       <div class="bar" style="width:${total ? (v / total * 100) : 0}%"></div>
     </ion-label></ion-item>`).join('') || '<ion-item><ion-label class="muted">Sin compras este mes</ion-label></ion-item>';
+  $('catList').querySelectorAll('[data-cat]').forEach(el => el.addEventListener('click', () => abrirCat(el.dataset.cat)));
   const nDup = data.compras.filter(c => c.alerta).length;
   $('dupWrap').style.display = nDup ? '' : 'none';
   $('dupLabel').textContent = `${nDup} posible${nDup > 1 ? 's' : ''} duplicado${nDup > 1 ? 's' : ''} por revisar`;
@@ -273,7 +405,30 @@ function barras(el, vals, labels, title) {
 }
 
 function renderAnalisis() {
-  const off = +$('mesSeg2').value, mes = monthOf(off), prev = monthOf(off + 1);
+  const off = mesSel, mes = monthOf(off), prev = monthOf(off + 1);
+  const ag = agregados();
+  // mes a mes
+  const rango = rangoSel;
+  const meses = serieMeses(rango, rango ? Math.max(0, off - Math.floor(rango / 2)) : 0);
+  const valsMes = meses.map(k => ag[k]?.total || 0);
+  const cerrados = valsMes.filter((v, i) => meses[i] !== monthOf(0));
+  const avgMes = cerrados.length ? cerrados.reduce((a, b) => a + b, 0) / cerrados.length : 0;
+  lineChart($('lcMes'), $('tipMes'), meses, valsMes, { sel: mes, avg: avgMes, onPick: k => setMes(offDe(k)) });
+  // categorías mes a mes (12 meses hasta el mes elegido)
+  const m12 = serieMeses(12, off);
+  const cats = [...new Set(m12.flatMap(k => Object.keys(ag[k]?.cats || {})))];
+  const filas = cats.map(cat => {
+    const serie = m12.map(k => ag[k]?.cats[cat] || 0);
+    const actual = serie[serie.length - 1];
+    const previos = serie.slice(0, -1).filter((v, i) => ag[m12[i]]);
+    const prom = previos.length ? previos.reduce((a, b) => a + b, 0) / previos.length : 0;
+    return { cat, serie, actual, prom, d: prom ? (actual / prom - 1) * 100 : null };
+  }).sort((a, b) => b.actual - a.actual || b.prom - a.prom);
+  $('catTrend').innerHTML = filas.map(f => `<ion-item button detail data-cat="${f.cat}" class="catrow">
+      <ion-label><h2>${f.cat}</h2><p class="meta">${clp(f.actual)} este mes${f.d === null ? '' : ` · <span class="${f.d > 0 ? 'up' : 'down'}">${f.d > 0 ? '▲' : '▼'} ${Math.abs(f.d).toFixed(0)}%</span> vs prom. ${clp(f.prom)}`}</p></ion-label>
+      ${sparkline(f.serie)}</ion-item>`).join('') || '<ion-item><ion-label class="muted">Sin datos</ion-label></ion-item>';
+  $('catTrend').querySelectorAll('[data-cat]').forEach(el => el.addEventListener('click', () => abrirCat(el.dataset.cat)));
+
   const items = data.compras.filter(c => c.fecha.startsWith(mes));
   const total = items.reduce((s, c) => s + c.monto, 0);
   const totalPrev = data.compras.filter(c => c.fecha.startsWith(prev)).reduce((s, c) => s + c.monto, 0);
@@ -347,7 +502,7 @@ async function compartirCsv(csv, name) {
 }
 
 async function exportar(soloMes) {
-  const mes = monthOf(0);
+  const mes = monthOf(mesSel);
   const rows = data.compras.filter(c => !soloMes || c.fecha.startsWith(mes));
   const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = '\ufeff' + ['fecha;hora;comercio;monto;categoria;origen;nota;alerta']
@@ -356,7 +511,36 @@ async function exportar(soloMes) {
   await compartirCsv(csv, `compras_${soloMes ? mes : 'todo'}.csv`);
 }
 
-function render() { renderResumen(); renderCompras(); renderAnalisis(); }
+/* ---------- Detalle de categoría ---------- */
+function abrirCat(cat) { catSel = cat; renderCat(); $('catModal').present(); }
+function renderCat() {
+  const cat = catSel, mes = monthOf(mesSel), ag = agregados();
+  pintarNav();
+  $('catTitle').textContent = cat;
+  const meses = serieMeses(12, Math.max(0, mesSel - 5));
+  const vals = meses.map(k => ag[k]?.cats[cat] || 0);
+  const hist = Object.keys(ag).filter(k => k !== monthOf(0)).map(k => ag[k].cats[cat] || 0);
+  const prom = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : 0;
+  const items = data.compras.filter(c => c.categoria === cat && c.fecha.startsWith(mes)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const total = items.reduce((s, c) => s + c.monto, 0);
+  const totMes = ag[mes]?.total || 0;
+  const d = prom ? (total / prom - 1) * 100 : null;
+  $('catTotal').textContent = clp(total);
+  $('catSub').innerHTML = `${items.length} compra${items.length === 1 ? '' : 's'} · ${totMes ? Math.round(total / totMes * 100) : 0}% del mes` +
+    (d === null ? '' : ` · <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span> vs promedio`);
+  lineChart($('lcCat'), $('tipCat'), meses, vals, { sel: mes, avg: prom, onPick: k => setMes(offDe(k)) });
+  const porCom = {};
+  items.forEach(c => { const n = limpio(c.comercio).toUpperCase(); (porCom[n] ||= { t: 0, n: 0 }); porCom[n].t += c.monto; porCom[n].n++; });
+  $('catCom').innerHTML = Object.entries(porCom).sort((a, b) => b[1].t - a[1].t).slice(0, 8).map(([n, v]) => `<ion-item><ion-label><h2>${n}</h2>
+      <p>${v.n} compra${v.n > 1 ? 's' : ''} · ${Math.round(v.t / total * 100)}%</p></ion-label><ion-note slot="end" class="monto">${clp(v.t)}</ion-note></ion-item>`).join('') ||
+    '<ion-item><ion-label class="muted">Sin compras este mes</ion-label></ion-item>';
+  $('catCompras').innerHTML = items.map(c => `<ion-item button data-id="${c.id}"><ion-label><h2>${limpio(c.comercio)}</h2>
+      <p>${new Date(c.fecha).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' })} · ${c.fecha.slice(11, 16)}</p></ion-label>
+      <ion-note slot="end" class="monto">${clp(c.monto)}</ion-note></ion-item>`).join('') || '<ion-item><ion-label class="muted">—</ion-label></ion-item>';
+  $('catCompras').querySelectorAll('[data-id]').forEach(el => el.addEventListener('click', () => openEdit(data.compras.find(c => c.id === el.dataset.id))));
+}
+
+function render() { renderResumen(); renderCompras(); renderAnalisis(); if (catSel) renderCat(); }
 
 function openEdit(c) {
   editing = c || null;
@@ -384,6 +568,8 @@ async function saveEdit() {
   $('editModal').dismiss();
   const res = await post({ action: editing ? 'update' : 'add', compra });
   if (res && res.alerta) toast('Guardada, pero parece repetida. Quedó marcada para revisar.');
+  if (res && res.aplicadas) toast(`Categoría aplicada también a ${res.aplicadas} compra${res.aplicadas > 1 ? 's' : ''} más de ${res.comercio}. Las nuevas entrarán así.`);
+  else if (editing && compra.categoria !== editing.categoria) toast(`Listo. Las próximas compras de ${limpio(compra.comercio)} entrarán como ${compra.categoria}.`);
   load();
 }
 
@@ -406,8 +592,11 @@ window.addEventListener('DOMContentLoaded', () => {
     toast('Mostrando solo posibles duplicados. Busca o refresca para ver todo.');
   };
   $('buscar').addEventListener('ionFocus', () => { if (onlyDups) { onlyDups = false; renderCompras(); } });
-  $('mesSeg').addEventListener('ionChange', renderResumen);
-  $('mesSeg2').addEventListener('ionChange', renderAnalisis);
+  document.querySelectorAll('.mPrev').forEach(b => b.addEventListener('click', () => setMes(mesSel + 1)));
+  document.querySelectorAll('.mNext').forEach(b => b.addEventListener('click', () => setMes(mesSel - 1)));
+  $('rango').addEventListener('ionChange', e => { rangoSel = +e.detail.value; renderAnalisis(); });
+  $('catClose').onclick = () => $('catModal').dismiss();
+  $('catModal').addEventListener('didDismiss', () => { catSel = null; });
   $('expMes').onclick = () => exportar(true);
   $('expTodo').onclick = () => exportar(false);
   $('expProd').onclick = exportarProductos;
@@ -418,6 +607,8 @@ window.addEventListener('DOMContentLoaded', () => {
   // Lee los correos cada vez que se abre la app o se vuelve a ella.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load({ action: 'sync' }); });
   render(); load({ action: 'sync' });
+  // Ionic carga sus componentes de forma asíncrona: se vuelve a pintar cuando están listos.
+  Promise.all(['ion-app', 'ion-list', 'ion-segment'].map(t => customElements.whenDefined(t))).then(() => render());
 });
 </script>
 </body>
