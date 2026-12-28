@@ -152,8 +152,30 @@ function tienda(nombre) {
   t = m ? m[1] : u.replace(/\s+(SPA|LTDA|LIMITADA|EIRL|S\.?A\.?)\.?$/, '').replace(/[.\s]+$/, '') || u || 'SIN NOMBRE';
   _t.set(nombre, t); return t;
 }
-/** Suscripciones que el banco muestra con otro nombre: mismo comercio, mismo monto y mismo día del mes. Se guardan en la configuración. */
-const aliasDe = c => pres.alias.length ? pres.alias.find(a => c.monto === a.m && Math.abs(+c.fecha.slice(8, 10) - a.d) <= 2 && tienda(c.comercio) === a.t) : null;
+/** Suscripciones que el banco muestra con otro nombre. Se elige un cobro por mes: mismo comercio, cerca del mismo día (y hora, si se conoce).
+    El monto puede cambiar: cada mes se compara con el último cobrado, así sigue las alzas de precio. */
+let _al = {};
+const minutos = h => +h.slice(0, 2) * 60 + +h.slice(3, 5);
+function aliasDe(c) {
+  if (!pres.alias.length) return null;
+  const l = data.compras;
+  if (_al.l !== l || _al.n !== l.length || _al.a !== pres.alias) {
+    const mapa = new Map();
+    pres.alias.forEach(a => {
+      const meses = {}; let ref = a.m;
+      l.forEach(x => { if (x.monto > 0 && Math.abs(+x.fecha.slice(8, 10) - a.d) <= 2 && tienda(x.comercio) === a.t) (meses[x.fecha.slice(0, 7)] ||= []).push(x); });
+      Object.keys(meses).sort().forEach(k => {
+        const op = meses[k].filter(x => !mapa.has(x.id)).map(x => {
+          const q = x.monto / ref, hora = a.h ? Math.abs(minutos(x.fecha.slice(11, 16)) - minutos(a.h)) <= 5 : true;
+          return { x, va: q === 1 || (hora && q >= .5 && q <= 2), p: Math.abs(Math.log(q)) * 10 + Math.abs(+x.fecha.slice(8, 10) - a.d) * .5 + (hora ? 0 : 20) };
+        }).filter(o => o.va).sort((x, y) => x.p - y.p)[0];
+        if (op) { mapa.set(op.x.id, a); ref = op.x.monto; }
+      });
+    });
+    _al = { l, n: l.length, a: pres.alias, mapa };
+  }
+  return _al.mapa.get(c.id) || null;
+}
 const tiendaDe = c => aliasDe(c)?.n || tienda(c.comercio);
 const clp = n => (n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('es-CL');
 const corto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
@@ -226,6 +248,14 @@ const delMes = k => data.compras.filter(c => c.fecha.startsWith(k));
 const fechaCorta = f => `${+f.slice(8, 10)} ${MES[+f.slice(5, 7) - 1]}`;
 
 /* ---------- Cálculos ---------- */
+const DOBLE = 'Posible cobro doble';
+/** Explica la alerta de un movimiento; en un cobro doble muestra el otro cobro. */
+function textoAlerta(c) {
+  if (c.alerta !== DOBLE) return ['Puede estar repetido', 'Quizás lo anotaste a mano y también llegó por correo.', 'No es duplicado'];
+  const seg = x => new Date(x.fecha).getTime(), o = data.compras.filter(x => x.id !== c.id && x.monto === c.monto && tienda(x.comercio) === tienda(c.comercio) && Math.abs(seg(x) - seg(c)) <= 18e5).sort((a, b) => Math.abs(seg(a) - seg(c)) - Math.abs(seg(b) - seg(c)))[0];
+  const h = o && [o, c].map(x => x.fecha.slice(11, 16)).sort();
+  return [DOBLE, `El banco avisó dos veces un cobro de ${clp(c.monto)}${h ? `, a las ${h[0]} y a las ${h[1]}` : ''}. Si en tu estado de cuenta aparece uno solo, elimina este. Si aparecen los dos y compraste una vez, pide la devolución.`, 'Está bien, fueron dos compras'];
+}
 /** Gastos que se repiten: están en 3 o más de los últimos 4 meses cerrados, con monto parecido. */
 function recurrentes() {
   const ult = [1, 2, 3, 4].map(claveMes), hoy = claveMes(0), g = {};
@@ -236,8 +266,12 @@ function recurrentes() {
   });
   return Object.entries(g).map(([nombre, o]) => {
     const v = ult.filter(m => o.m[m]).map(m => o.m[m]), prom = suma(v) / (v.length || 1);
-    const ok = v.length >= (pres.alias.some(a => a.n === nombre) ? 1 : 3) && ult.every(m => (o.n[m] || 0) <= 1) && (Math.max(...v) - Math.min(...v)) <= prom * .25;
-    return { ok, nombre, cat: o.cat, monto: prom, dia: Math.round(suma(o.dia) / (o.dia.length || 1)), pagado: !!o.m[hoy], sus: !o.tef && !FIJAS.includes(o.cat), alza: v.length ? (v[0] / v[v.length - 1] - 1) * 100 : 0 };
+    const alias = pres.alias.some(a => a.n === nombre), sus = !o.tef && !FIJAS.includes(o.cat), igual = l => Math.max(...l) <= Math.min(...l) * 1.05;
+    // Un cambio de precio es un solo escalón: antes siempre igual, después siempre igual.
+    const escalon = sus && v.length === 4 && [1, 2].some(i => igual(v.slice(0, i)) && igual(v.slice(i)) && v[0] / v[3] <= 2 && v[0] / v[3] >= .5);
+    const ok = alias || (v.length >= 3 && ult.every(m => (o.n[m] || 0) <= 1) && ((Math.max(...v) - Math.min(...v)) <= prom * .25 || escalon));
+    if (sus && o.n[hoy] === 1 && (!v.length || (o.m[hoy] / v[0] <= 2 && o.m[hoy] / v[0] >= .5))) v.unshift(o.m[hoy]);   // el precio vigente es el último cobrado
+    return { ok, nombre, cat: o.cat, monto: sus && v.length ? v[0] : prom, dia: Math.round(suma(o.dia) / (o.dia.length || 1)), pagado: !!o.m[hoy], sus, alza: v.length ? (v[0] / v[v.length - 1] - 1) * 100 : 0 };
   }).filter(r => r.ok && !pres.noFijos.includes(r.nombre)).sort((a, b) => a.dia - b.dia);
 }
 /** Gasto variable: lo del día a día, sin arriendo, cuentas ni los pagos recurrentes. */
@@ -297,7 +331,7 @@ const navMes = () => `<div class="mesnav"><button class="ico" data-accion="mesAn
 function filaMov(c, conFecha) {
   const boleta = (data.items || []).some(i => i.compraId === c.id);
   const sub = [conFecha ? fechaCorta(c.fecha) : c.fecha.slice(11, 16), c.monto < 0 ? 'te devolvieron' : c.categoria, boleta && 'boleta', c.nota && !/^(Crédito|Débito|Transferencia)/.test(c.nota) && c.nota].filter(Boolean).join(' · ');
-  return `<button class="it" data-mov="${esc(c.id)}"><span class="em">${c.monto < 0 ? '↩️' : emo(c.categoria)}</span><span class="t"><b>${esc(aliasDe(c)?.n || limpio(c.comercio))}</b><span>${c.alerta ? '⚠️ posible duplicado · ' : ''}${esc(sub)}</span></span>
+  return `<button class="it" data-mov="${esc(c.id)}"><span class="em">${c.monto < 0 ? '↩️' : emo(c.categoria)}</span><span class="t"><b>${esc(aliasDe(c)?.n || limpio(c.comercio))}</b><span>${c.alerta ? `⚠️ ${esc(c.alerta.toLowerCase())} · ` : ''}${esc(sub)}</span></span>
     <span class="num ${c.monto < 0 ? 'mas' : ''}">${c.monto < 0 ? '+' + clp(-c.monto) : clp(c.monto)}</span></button>`;
 }
 const nomCat = c => c === 'Otros' ? 'Otros (sin clasificar)' : c;
@@ -364,7 +398,7 @@ function filaTienda([n, o], tot, color) {
 
 /* ---------- Inicio ---------- */
 function pintarInicio() {
-  const e = estadoMes(mesSel), dup = data.compras.filter(c => c.alerta).length;
+  const e = estadoMes(mesSel), dob = data.compras.filter(c => c.alerta === DOBLE).length, dup = data.compras.filter(c => c.alerta).length - dob;
   let hero;
   if (!e.B) {
     const s = sugerido();
@@ -385,6 +419,7 @@ function pintarInicio() {
   const cats = porCategoria(e.items);
   cats.filter(([c, v]) => nivelCat(v, pres.cats[c]) > 0).slice(0, 3).forEach(([c, v]) => { const n = nivelCat(v, pres.cats[c]);
     avisos.push([n, n === 2 ? `${esc(c)}: límite superado` : `${esc(c)}: queda poco`, `${clp(v)} de ${clp(pres.cats[c])}`, `data-cat="${esc(c)}"`]); });
+  if (dob) avisos.push([1, plural(dob, 'posible cobro doble', 'posibles cobros dobles'), 'Toca para revisarlos', 'data-accion="dups"']);
   if (dup) avisos.push([1, plural(dup, 'posible duplicado', 'posibles duplicados'), 'Toca para revisarlos', 'data-accion="dups"']);
   $('v-inicio').innerHTML = `<div class="top"><h1>Inicio</h1><div class="fila" style="gap:0"><button class="ico" id="sync" data-accion="sync" aria-label="Leer correos ahora"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg></button>
     <button class="ico" data-accion="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>${navMes()}
@@ -402,7 +437,7 @@ function pintarInicio() {
 function pintarMovs() {
   const q = $('buscar').value.trim().toLowerCase();
   const usadas = [...new Set(data.compras.map(c => c.categoria))].sort();
-  const ops = [['', 'Todos'], ...(data.compras.some(c => c.alerta) ? [['!dup', '⚠️ Duplicados']] : []), ...(data.compras.some(c => c.monto < 0) ? [['!dev', '↩️ Devoluciones']] : []), ...(ingresos().some(g => g.estado === 'ingreso') ? [['!ing', '💰 Ingresos']] : []), ...usadas.map(c => [c, emo(c) + ' ' + c])];
+  const ops = [['', 'Todos'], ...(data.compras.some(c => c.alerta) ? [['!dup', '⚠️ Repetidos']] : []), ...(data.compras.some(c => c.monto < 0) ? [['!dev', '↩️ Devoluciones']] : []), ...(ingresos().some(g => g.estado === 'ingreso') ? [['!ing', '💰 Ingresos']] : []), ...usadas.map(c => [c, emo(c) + ' ' + c])];
   if (!ops.some(o => o[0] === filtro)) filtro = '';
   $('filtros').innerHTML = ops.map(([v, t]) => `<button class="chip" data-filtro="${esc(v)}" aria-pressed="${v === filtro}">${esc(t)}</button>`).join('');
   if (filtro === '!ing') {
@@ -555,6 +590,7 @@ function pintarAnalisis() {
     <div class="kpis">${kpi('Gastado', clp(e.gastado), plural(items.length, 'movimiento'))}${kpi('Vs mes anterior', delta === null ? '—' : flecha(delta), e.actual ? 'a la misma fecha' : 'mes completo')}
       ${kpi('Promedio por día', clp(e.gastado / e.d), plural(e.d, 'día'))}${kpi('Compra más grande', mayor ? clp(mayor.monto) : '—', mayor ? esc(limpio(mayor.comercio)) : 'sin compras')}
       ${devuelto ? kpi('Te devolvieron', clp(devuelto), 'ya restado del total') : ''}${devuelto && gastos.length ? kpi('Más frecuente', esc([...com].sort((a, b) => b[1].n - a[1].n)[0]?.[0] || '—'), 'comercio') : ''}</div>
+    ${items.length ? `<button class="btn sec" data-exp="pdf">Resumen de ${MESL[+e.k.slice(5) - 1]} en PDF</button>` : ''}
     ${tarjetaAjustar(e)}
     <div class="card"><div class="enc"><h2>Mes a mes</h2><span class="fila" style="gap:4px">${[[6, '6 m'], [12, '12 m'], [0, 'Todo']].map(([r, t]) => `<button class="chip" style="padding:6px 11px;min-height:36px;${rango === r ? '' : 'background:var(--soft)'}" data-rango="${r}" aria-pressed="${rango === r}">${t}</button>`).join('')}</span></div>
       ${barras(meses.map(m => tot[m] || 0), meses.map(m => MES[+m.slice(5) - 1]), { linea: pres.total, sel: meses.indexOf(e.k), nivel: v => pres.total && v > pres.total ? 2 : 0, accion: 'mesoff' }).replace(/data-mesoff="(\d+)"/g, (_, i) => `data-mesoff="${offDe(meses[i])}"`)}
@@ -645,7 +681,7 @@ function abrirEdit(c, ing) {
   const its = c ? (data.items || []).filter(i => i.compraId === c.id) : [];
   $('dEdit').innerHTML = `<div class="dh"><h2>${c ? 'Editar movimiento' : 'Nuevo movimiento'}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">
     ${tipos.length ? `<div class="seg" style="grid-template-columns:repeat(${tipos.length},auto)">${tipos.map(([v, t]) => `<button data-tipo="${v}">${t}</button>`).join('')}</div>` : ''}
-    ${c && c.alerta ? '<div class="aviso n1"><span><b>Puede estar repetido</b>Quizás lo anotaste a mano y también llegó por correo.<br><button class="link" style="color:inherit;text-decoration:underline" data-accion="noDup">No es duplicado</button></span></div>' : ''}
+    ${c && c.alerta ? (([t, s, b]) => `<div class="aviso n1"><span><b>${t}</b>${esc(s)}<br><button class="link" style="color:inherit;text-decoration:underline" data-accion="noDup">${b}</button></span></div>`)(textoAlerta(c)) : ''}
     <label class="campo monto"><span>Monto</span><input id="fMonto" inputmode="numeric" data-pesos placeholder="$0" value="${c ? clp(Math.abs(c.monto)) : ''}"></label>
     <label class="campo"><span id="lCom"></span><input id="fCom" autocomplete="off" value="${c ? esc(c.comercio) : ''}"></label>
     <p class="mut sm" id="lCat" style="margin:4px 4px 0"></p><div class="chips wrap" id="fCats"></div>
@@ -710,7 +746,7 @@ async function pintarAvisos() {
   const txt = !hayPush() ? (iphone ? 'Para activarlas abre esta página en Safari, toca Compartir, luego "Agregar a inicio", y entra desde ese ícono.' : 'Este navegador no permite notificaciones.')
     : Notification.permission === 'denied' ? 'Están bloqueadas. Permítelas en los ajustes del teléfono, en Notificaciones, Compras.'
     : !data.push || !data.avisosActivos ? 'Falta activarlas en el servidor.' : on ? 'Activadas en este equipo.' : 'Te avisan aunque la app esté cerrada.';
-  el.innerHTML = `<h2>Notificaciones</h2><p class="mut sm">${txt}</p>${on ? `<div class="chips wrap">${[['alertas', 'Al acercarme al límite'], ['semanal', 'Resumen de los lunes']].map(([k, t]) => `<button class="chip" data-aviso="${k}" aria-pressed="${pres.avisos[k] !== false}">${t}</button>`).join('')}</div><button class="link" data-accion="probarAviso">Enviar una de prueba</button> <button class="link" data-accion="quitarAvisos">Desactivar</button>`
+  el.innerHTML = `<h2>Notificaciones</h2><p class="mut sm">${txt}</p>${on ? `<div class="chips wrap">${[['alertas', 'Al acercarme al límite'], ['doble', 'Cobros dobles'], ['semanal', 'Resumen de los lunes']].map(([k, t]) => `<button class="chip" data-aviso="${k}" aria-pressed="${pres.avisos[k] !== false}">${t}</button>`).join('')}</div><button class="link" data-accion="probarAviso">Enviar una de prueba</button> <button class="link" data-accion="quitarAvisos">Desactivar</button>`
     : hayPush() && data.push && data.avisosActivos && Notification.permission !== 'denied' ? '<button class="btn" data-accion="activarAvisos">Activar notificaciones</button>' : ''}`;
 }
 async function activarAvisos(b) {
@@ -741,13 +777,105 @@ function abrirAjustes() {
     <button class="btn" data-accion="guardarCfg">Guardar conexión</button></div>`;
   $('dAjustes').showModal(); pintarAvisos();
 }
+/* ---------- Resumen en PDF: se arma en el teléfono, sin servicios externos ---------- */
+const PDF_W = '278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584'.split(',').map(Number);
+const PDF_WB = '278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584'.split(',').map(Number);
+/** Hoja A4 con lo mínimo: texto Helvetica, rectángulos y líneas. Las coordenadas parten arriba a la izquierda. */
+function hojaPdf() {
+  const pags = [], f2 = n => (+n).toFixed(2), rgb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
+  const lim = s => String(s ?? '').normalize('NFC').replace(/−/g, '-').replace(/[^\x20-\x7e\xa1-\xff]/g, '').replace(/\s+/g, ' ').trim();
+  const ancho = (s, t, b) => [...lim(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')].reduce((a, c) => a + ((b ? PDF_WB : PDF_W)[c.charCodeAt(0) - 32] ?? 556), 0) * t / 1000;
+  const o = {
+    nueva() { pags.push([]); }, ancho, pags,
+    corta(s, t, b, max) { s = lim(s); if (ancho(s, t, b) <= max) return s; while (s && ancho(s + '...', t, b) > max) s = s.slice(0, -1); return s.trim() + '...'; },
+    texto(s, x, y, { t = 10, b = false, c = '#1c1c1e', al = 'i', max = 0 } = {}) {
+      s = max ? o.corta(s, t, b, max) : lim(s); const w = al === 'i' ? 0 : ancho(s, t, b) / (al === 'c' ? 2 : 1);
+      pags.at(-1).push(`BT /F${b ? 2 : 1} ${t} Tf ${rgb(c)} rg ${f2(x - w)} ${f2(842 - y)} Td (${s.replace(/[\\()]/g, '\\$&')}) Tj ET`);
+    },
+    caja(x, y, w, h, c) { if (w > 0 && h > 0) pags.at(-1).push(`${rgb(c)} rg ${f2(x)} ${f2(842 - y - h)} ${f2(w)} ${f2(h)} re f`); },
+    linea(x1, y1, x2, y2, c = '#d1d1d6', g = .6, d = '') { pags.at(-1).push(`${rgb(c)} RG ${g} w [${d}] 0 d ${f2(x1)} ${f2(842 - y1)} m ${f2(x2)} ${f2(842 - y2)} l S`); },
+    bytes(titulo) {
+      const obj = [], n = pags.length, kids = pags.map((_, i) => `${6 + i * 2} 0 R`).join(' ');
+      obj[1] = '<< /Type /Catalog /Pages 2 0 R /Lang (es-CL) >>'; obj[2] = `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`;
+      obj[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'; obj[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+      obj[5] = `<< /Title (${lim(titulo).replace(/[\\()]/g, '\\$&')}) /Producer (AppCompras) >>`;
+      pags.forEach((p, i) => { const s = p.join('\n'); obj[6 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7 + i * 2} 0 R >>`; obj[7 + i * 2] = `<< /Length ${s.length} >>\nstream\n${s}\nendstream`; });
+      let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const pos = [];
+      for (let i = 1; i < obj.length; i++) { pos[i] = out.length; out += `${i} 0 obj\n${obj[i]}\nendobj\n`; }
+      const x = out.length; out += `xref\n0 ${obj.length}\n0000000000 65535 f \n` + pos.slice(1).map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${obj.length} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${x}\n%%EOF`;
+      return Uint8Array.from(out, c => c.charCodeAt(0));
+    }
+  };
+  return o;
+}
+/** Resumen del mes elegido, comparado con el mes anterior y con el promedio de los tres anteriores. En el mes en curso compara hasta el mismo día. */
+function resumenPdf(off = mesSel) {
+  const e = estadoMes(off), k = e.k, h = hojaPdf(), hasta = l => l.filter(c => !e.actual || +c.fecha.slice(8, 10) <= e.d), tot = l => suma(l, c => c.monto);
+  const todos = [1, 2, 3].map(o => claveMes(off + o)).filter(m => delMes(m).length), ant = todos[0] === claveMes(off + 1) ? hasta(delMes(todos[0])) : null,
+    ini = data.compras.reduce((a, c) => c.fecha < a ? c.fecha : a, '9999'), parcial = +ini.slice(8, 10) > 5 ? ini.slice(0, 7) : '', prev = todos.length > 1 ? todos.filter(m => m !== parcial) : todos,   // el primer mes con datos suele venir incompleto
+    prom = f => prev.length ? suma(prev, m => f(hasta(delMes(m)))) / prev.length : null;
+  const nomAnt = MESL[+claveMes(off + 1).slice(5) - 1], gastos = e.items.filter(c => c.monto > 0), GR = '#6c6c70', AZ = '#0a6fdc', RO = '#c4271c', VE = '#1a7f37', L = 40, R = 555;
+  const dif = (v, b) => b > 0 ? (v / b - 1) * 100 : null, tDif = d => d === null ? 'sin datos' : Math.abs(d) < 1 ? 'igual' : `${d > 0 ? '+' : '-'}${Math.min(999, Math.abs(d)).toFixed(0)}%${Math.abs(d) > 999 ? ' o más' : ''}`, cDif = d => d === null || Math.abs(d) < 1 ? GR : d > 0 ? RO : VE;
+  let y = 0;
+  const pag = () => { h.nueva(); y = 48; h.texto(`Resumen de ${nomMes(k)}`, L, y, { t: h.pags.length === 1 ? 22 : 11, b: true }); y += h.pags.length === 1 ? 17 : 22; };
+  const cabe = n => { if (y + n > 790) pag(); };
+  const titulo = (t, s, n = 60) => { cabe(n + 40); y += 22; h.texto(t, L, y, { t: 13, b: true }); if (s) { y += 13; h.texto(s, L, y, { t: 8.5, c: GR, max: R - L }); } y += 9; };
+  /** cols: [título, x, alineación, ancho máximo]; una fila larga pasa a la página siguiente repitiendo los títulos. */
+  const tabla = (cols, filas) => {
+    const cab = () => { y += 8; cols.forEach(([t, x, al]) => h.texto(t, x, y, { t: 8, c: GR, al })); y += 5; h.linea(L, y, R, y); };
+    cab(); filas.forEach(f => { if (y + 17 > 790) { pag(); cab(); } y += 11.5; f.forEach((v, i) => { const [s, est] = Array.isArray(v) ? v : [v, {}]; h.texto(s, cols[i][1], y, { t: 9.5, al: cols[i][2], max: cols[i][3] || 0, ...est }); }); y += 4; h.linea(L, y, R, y, '#ececf0', .4); });
+  };
+  pag();
+  h.texto(e.actual ? `Mes en curso, hasta el ${e.d} de ${MESL[+k.slice(5) - 1]}. Las comparaciones usan los otros meses hasta el mismo día.` : 'Mes completo.', L, y, { t: 9, c: GR }); y += 14;
+  // Cifras principales
+  const pm = prom(tot), da = ant ? dif(e.gastado, tot(ant)) : null, dp = pm === null ? null : dif(e.gastado, pm), ing = suma(ingresos().filter(g => g.estado === 'ingreso' && g.fecha.startsWith(k)), g => g.monto);
+  const mayor = gastos.reduce((a, c) => !a || c.monto > a.monto ? c : a, null), hor = hormigas(k), comp = gastos.length ? suma(gastos, c => c.monto) / gastos.length : 0;
+  const kp = [['Gastado', clp(e.gastado), plural(e.items.length, 'movimiento')], [`Frente a ${nomAnt}`, tDif(da), ant ? `${clp(tot(ant))} en ${nomAnt}` : 'sin datos', cDif(da)], ['Frente a tu promedio', tDif(dp), pm === null ? 'sin datos' : `${clp(pm)}, ${plural(prev.length, 'mes', 'meses')}`, cDif(dp)],
+    ['Promedio por día', clp(e.gastado / e.d), plural(e.d, 'día')], ['Promedio por compra', clp(comp), plural(gastos.length, 'compra')], ['Compra más grande', mayor ? clp(mayor.monto) : 'sin compras', mayor ? limpio(mayor.comercio) : '']];
+  if (e.B) kp.push(['Presupuesto', clp(e.B), `${Math.round(e.uso)}% usado`, e.nivel === 2 ? RO : undefined]);
+  if (e.actual) kp.push(['Cierre estimado', clp(e.proy), 'a este ritmo']);
+  if (ing) kp.push(['Saldo del mes', clp(ing - e.gastado), `entraron ${clp(ing)}`, ing < e.gastado ? RO : VE]);
+  if (hor.length) kp.push(['Gastos hormiga', clp(tot(hor)), plural(hor.length, 'compra')]);
+  const cw = (R - L - 16) / 3; kp.forEach(([t, v, s, c], i) => { const x = L + i % 3 * (cw + 8), yy = y + Math.floor(i / 3) * 58; h.caja(x, yy, cw, 50, '#f2f2f7'); h.texto(t, x + 9, yy + 14, { t: 8.5, c: GR }); h.texto(v, x + 9, yy + 31, { t: 15, b: true, c: c || '#1c1c1e', max: cw - 18 }); h.texto(s, x + 9, yy + 43, { t: 8, c: GR, max: cw - 18 }); });
+  y += Math.ceil(kp.length / 3) * 58 + 2;
+  // Mes a mes
+  const ms = Array.from({ length: Math.min(12, maxOff() - off + 1) }, (_, i) => claveMes(off + i)).reverse(), vs = ms.map(m => tot(delMes(m))), tope = Math.max(1, e.B || 0, ...vs), H = 82, paso = (R - L) / Math.max(ms.length, 4);
+  titulo('Mes a mes', `Total de cada mes${e.actual ? ', el actual va incompleto' : ''}.${ms.includes(parcial) ? ` En ${MESL[+parcial.slice(5) - 1]} hay datos desde el ${+ini.slice(8, 10)} y no entra en el promedio.` : ''}${e.B ? ` La línea es tu presupuesto, ${clp(e.B)}.` : ''}`, H + 30);
+  ms.forEach((m, i) => { const al = Math.max(0, vs[i]) / tope * H, x = L + i * paso, w = Math.min(46, paso - 8), cx = x + paso / 2; h.caja(cx - w / 2, y + 12 + H - al, w, al, m === k ? AZ : '#a9cdf3'); h.texto(corto(vs[i]), cx, y + 9 + H - al, { t: 8, al: 'c', b: m === k }); h.texto(MES[+m.slice(5) - 1], cx, y + H + 24, { t: 8.5, al: 'c', c: GR }); });
+  h.linea(L, y + 12 + H, R, y + 12 + H); if (e.B) h.linea(L, y + 12 + H - e.B / tope * H, R, y + 12 + H - e.B / tope * H, RO, .8, '3 2'); y += H + 32;
+  // Categorías
+  const nombres = [...new Set([...porCategoria(e.items).map(x => x[0]), ...(ant ? porCategoria(ant).map(x => x[0]) : [])])], de = (l, c) => tot(l.filter(x => x.categoria === c));
+  const fc = nombres.map(c => { const v = de(e.items, c), a = ant ? de(ant, c) : null, p = prom(l => de(l, c)), d = p === null ? null : dif(v, p); return [c, v, a, p, d]; }).filter(f => f[1] || f[2]).sort((a, b) => b[1] - a[1]);
+  if (fc.length) { titulo('En qué se fue la plata', `Cada categoría frente a ${nomAnt} y a tu promedio de los meses anteriores.`);
+    tabla([['Categoría', L, 'i', 150], ['Este mes', 270, 'd'], ['% del total', 325, 'd'], [nomAnt[0].toUpperCase() + nomAnt.slice(1), 400, 'd'], ['Promedio', 475, 'd'], ['Variación', R, 'd']], fc.map(([c, v, a, p, d]) => [nomCat(c), [clp(v), { b: true }], e.gastado > 0 ? Math.round(v / e.gastado * 100) + '%' : '', a === null ? 'sin datos' : clp(a), p === null ? 'sin datos' : clp(p), [v && p === 0 ? '-' : tDif(d), { c: cDif(d) }]])); }
+  // Lo que más cambió
+  const cam = fc.filter(f => f[3] !== null && Math.abs(f[1] - f[3]) >= 5000).sort((a, b) => Math.abs(b[1] - b[3]) - Math.abs(a[1] - a[3])).slice(0, 5);
+  if (cam.length) { titulo('Lo que más cambió', 'Diferencia en pesos frente a tu promedio.', cam.length * 17); cam.forEach(([c, v, , p]) => { y += 13; h.texto(nomCat(c), L, y, { t: 10 }); h.texto(`${clp(Math.abs(v - p))} ${v > p ? 'más' : 'menos'}`, R, y, { t: 10, b: true, al: 'd', c: v > p ? RO : VE }); y += 4; }); }
+  // Tiendas
+  const td = porComercio(e.items).slice(0, 12), ta = ant ? Object.fromEntries(porComercio(ant)) : {};
+  if (td.length) { titulo('Tiendas donde más gastaste'); tabla([['Tienda', L, 'i', 210], ['Compras', 310, 'd'], ['Este mes', 400, 'd'], [nomAnt[0].toUpperCase() + nomAnt.slice(1), 480, 'd'], ['Variación', R, 'd']], td.map(([n, o]) => { const a = ta[n]?.t || 0, d = dif(o.t, a); return [n, String(o.n), [clp(o.t), { b: true }], a ? clp(a) : '$0', a ? [tDif(d), { c: cDif(d) }] : ['-', { c: GR }]]; })); }
+  const gr = [...gastos].sort((a, b) => b.monto - a.monto).slice(0, 10);
+  if (gr.length) { titulo('Compras más grandes'); tabla([['Fecha', L, 'i'], ['Comercio', 95, 'i', 215], ['Categoría', 320, 'i', 140], ['Monto', R, 'd']], gr.map(c => [fechaCorta(c.fecha), aliasDe(c)?.n || limpio(c.comercio), nomCat(c.categoria), [clp(c.monto), { b: true }]])); }
+  // Suscripciones y pagos fijos (la app los detecta con los meses recientes)
+  const rec = off ? [] : recurrentes();
+  if (rec.length) { titulo('Suscripciones y pagos fijos', `Suman cerca de ${clp(suma(rec, r => r.monto))} al mes, ${clp(suma(rec, r => r.monto) * 12)} al año.`); tabla([['Nombre', L, 'i', 230], ['Tipo', 300, 'i'], ['Día', 440, 'd'], ['Monto', R, 'd']], rec.map(r => [r.nombre, r.sus ? 'Suscripción' : 'Pago fijo', String(r.dia), [clp(r.monto), { b: true }]])); }
+  // Día de la semana
+  const sem = Array(7).fill(0); gastos.forEach(c => sem[(new Date(c.fecha).getDay() + 6) % 7] += c.monto); const ms7 = Math.max(1, ...sem);
+  if (gastos.length) { titulo('Día de la semana', '', 7 * 15); sem.forEach((v, i) => { y += 11; h.texto(DIAS[i][0].toUpperCase() + DIAS[i].slice(1), L, y, { t: 9.5 }); h.caja(110, y - 8, v / ms7 * 350, 9, v === ms7 ? AZ : '#a9cdf3'); h.texto(clp(v), 116 + v / ms7 * 350, y, { t: 9 }); y += 4; }); }
+  const hoy = new Date(), n = h.pags.length; h.pags.forEach((p, i) => { h.pags.push(p); h.texto(`Generado el ${hoy.getDate()} de ${MESL[hoy.getMonth()]} de ${hoy.getFullYear()}`, L, 818, { t: 8, c: GR }); h.texto(`${i + 1} de ${n}`, R, 818, { t: 8, c: GR, al: 'd' }); h.pags.pop(); });
+  return h.bytes(`Resumen de ${nomMes(k)}`);
+}
+async function entregar(f) {
+  if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 async function exportar(q) {
+  if (q === 'pdf') { if (!delMes(claveMes(mesSel)).length) return toast('No hay compras en ese mes.'); return entregar(new File([resumenPdf()], `resumen_${claveMes(mesSel)}.pdf`, { type: 'application/pdf' })); }
   const ce = v => { v = String(v ?? ''); return `"${(/^[=+\-@]/.test(v) && isNaN(v) ? "'" + v : v).replace(/"/g, '""')}"`; }, k = claveMes(mesSel);
   const filas = q === 'prod' ? [['fecha', 'comercio', 'producto', 'cantidad', 'precio'], ...(data.items || []).map(i => [i.fecha.slice(0, 10), limpio(i.comercio), i.producto, i.cantidad, i.precio])]
     : [['fecha', 'hora', 'comercio', 'monto', 'categoria', 'origen', 'nota', 'alerta'], ...data.compras.filter(c => q === 'todo' || c.fecha.startsWith(k)).map(c => [c.fecha.slice(0, 10), c.fecha.slice(11, 16), limpio(c.comercio), c.monto, c.categoria, c.origen, c.nota, c.alerta])];
   const f = new File(['\ufeff' + filas.map(r => r.map(ce).join(';')).join('\n')], q === 'prod' ? 'productos.csv' : `compras_${q === 'mes' ? k : 'todo'}.csv`, { type: 'text/csv' });
-  if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return entregar(f);
 }
 const mq = matchMedia('(prefers-color-scheme: dark)');
 function tema() {
