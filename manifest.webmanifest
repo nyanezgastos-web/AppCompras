@@ -1,0 +1,11 @@
+{
+  "name": "Compras",
+  "short_name": "Compras",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [{ "src": "icon.png", "type": "image/png", "sizes": "180x180" }]
+}
