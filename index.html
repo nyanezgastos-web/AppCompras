@@ -100,6 +100,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 svg.torta{display:block;width:220px;max-width:70%;margin:4px auto 12px}.torta path{cursor:pointer}.torta text{text-anchor:middle;fill:var(--ink)}
 .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .comp{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.comp b{display:block;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal>*{display:grid;place-items:center;min-height:40px;border-radius:12px;font-size:15px;padding:0}.cal>.xs{min-height:22px;font-size:12px}
+.cal .pen{background:var(--warnBg);color:var(--warn);font-weight:700}.cal .hecho{background:var(--okBg);color:var(--ok);font-weight:700}.cal .hoy{box-shadow:inset 0 0 0 2px var(--acc)}.cal [aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+details.resto summary{list-style:none;cursor:pointer}details.resto summary::-webkit-details-marker{display:none}details.resto summary .num::after{content:'';display:inline-block;width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 9px}details.resto[open] summary .num::after{transform:rotate(-135deg);margin-bottom:-1px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;font-size:15px;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -124,7 +127,7 @@ svg.torta{display:block;width:220px;max-width:70%;margin:4px auto 12px}.torta pa
   <button data-ir="pres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Presupuesto</button>
   <button data-ir="analisis"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>Análisis</button>
 </div></nav>
-<dialog id="dHor"></dialog><dialog id="dCat"></dialog><dialog id="dTienda"></dialog><dialog id="dEdit"></dialog><dialog id="dPres"></dialog><dialog id="dMeta"></dialog><dialog id="dAjustes"></dialog>
+<dialog id="dCal"></dialog><dialog id="dPago"></dialog><dialog id="dHor"></dialog><dialog id="dCat"></dialog><dialog id="dTienda"></dialog><dialog id="dEdit"></dialog><dialog id="dPres"></dialog><dialog id="dMeta"></dialog><dialog id="dAjustes"></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -159,7 +162,7 @@ const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 let cfg = store.get('cfg', { url: '', token: '' });
 let data = store.get('data', { compras: [], categorias: ['Otros'], items: [] });
-const conf = c => Object.assign({ total: 0, cats: {}, umbral: 80, metas: [], avisos: { alertas: true, semanal: true }, ts: 0 }, c);
+const conf = c => Object.assign({ total: 0, cats: {}, umbral: 80, metas: [], pagos: [], noFijos: [], avisos: { alertas: true, semanal: true }, ts: 0 }, c);
 let pres = conf(store.get('pres', {}));
 const v2 = () => data.v >= 2;                         // el servidor ya tiene ingresos y avisos
 const ingresos = () => data.ingresos || [];
@@ -231,22 +234,28 @@ function recurrentes() {
     const v = ult.filter(m => o.m[m]).map(m => o.m[m]), prom = suma(v) / (v.length || 1);
     const ok = v.length >= 3 && ult.every(m => (o.n[m] || 0) <= 1) && (Math.max(...v) - Math.min(...v)) <= prom * .25;
     return { ok, nombre, cat: o.cat, monto: prom, dia: Math.round(suma(o.dia) / (o.dia.length || 1)), pagado: !!o.m[hoy], sus: !o.tef && !FIJAS.includes(o.cat), alza: v.length ? (v[0] / v[v.length - 1] - 1) * 100 : 0 };
-  }).filter(r => r.ok).sort((a, b) => a.dia - b.dia);
+  }).filter(r => r.ok && !pres.noFijos.includes(r.nombre)).sort((a, b) => a.dia - b.dia);
 }
 /** Gasto variable: lo del día a día, sin arriendo, cuentas ni los pagos recurrentes. */
 function variable(k, rec) {
   const fijos = new Set(rec.map(r => r.nombre)), tope = pres.total ? pres.total * .15 : Infinity;
   return suma(delMes(k).filter(c => !FIJAS.includes(c.categoria) && !fijos.has(tienda(c.comercio)) && c.monto < tope), c => c.monto);
 }
+/** Pagos de un mes: los que anotó el usuario más los que la app detecta sola. */
+function pagosDe(k, rec = recurrentes()) {
+  const hoy = claveMes(0), suyos = new Set(pres.pagos.map(p => tienda(p.nombre))), hecho = n => delMes(k).some(c => c.monto > 0 && tienda(c.comercio) === n);
+  return [...pres.pagos.filter(p => p.mes ? p.mes === k : k >= (p.desde || '')).map(p => ({ ...p, dia: Math.min(p.dia, diasDe(k)), pagado: p.pagado === k || hecho(tienda(p.nombre)) })),
+    ...rec.filter(r => !suyos.has(r.nombre)).map(r => ({ nombre: r.nombre, monto: r.monto, cat: r.cat, dia: Math.min(r.dia, diasDe(k)), pagado: k === hoy && r.pagado, auto: true }))].sort((a, b) => a.dia - b.dia);
+}
 function estadoMes(off) {
   const k = claveMes(off), items = delMes(k), gastado = suma(items, c => c.monto), D = diasDe(k), actual = off === 0;
   const d = actual ? new Date().getDate() : D, B = pres.total, rec = actual ? recurrentes() : [];
-  const pend = rec.filter(r => !r.pagado), porPagar = suma(pend, r => r.monto);
+  const pagos = actual ? pagosDe(k, rec) : [], pend = pagos.filter(r => !r.pagado), porPagar = suma(pend.filter(r => !r.tarjeta), r => r.monto);   // el pago de la tarjeta no es gasto nuevo: sus compras ya están contadas
   let proy = gastado;
   if (actual) {
     const prev = [1, 2, 3].map(claveMes).filter(m => delMes(m).length);
     const ritmoPrev = prev.length ? suma(prev, m => variable(m, rec) / diasDe(m)) / prev.length : null;
-    const v = Math.max(0, variable(k, rec));
+    const v = Math.max(0, variable(k, [...rec, ...pres.pagos.map(p => ({ nombre: tienda(p.nombre) }))]));
     // Los primeros días pesan poco: se mezclan con el ritmo de los meses anteriores.
     const ritmo = ritmoPrev === null ? v / d : (v + ritmoPrev * 5) / (d + 5);
     proy = gastado + porPagar + ritmo * (D - d);
@@ -287,10 +296,11 @@ function filaMov(c, conFecha) {
   return `<button class="it" data-mov="${esc(c.id)}"><span class="em">${c.monto < 0 ? '↩️' : emo(c.categoria)}</span><span class="t"><b>${esc(limpio(c.comercio))}</b><span>${c.alerta ? '⚠️ posible duplicado · ' : ''}${esc(sub)}</span></span>
     <span class="num ${c.monto < 0 ? 'mas' : ''}">${c.monto < 0 ? '+' + clp(-c.monto) : clp(c.monto)}</span></button>`;
 }
+const nomCat = c => c === 'Otros' ? 'Otros (sin clasificar)' : c;
 function filaCat(cat, v, total, color) {
   const b = pres.cats[cat], n = nivelCat(v, b), w = Math.max(0, Math.min(100, b ? v / b * 100 : total > 0 ? v / total * 100 : 0));
   const sub = b ? (v > b ? `<span class="sube">${clp(v - b)} sobre el límite</span>` : `quedan ${clp(b - v)} de ${clp(b)}`) : `${total > 0 ? Math.max(0, Math.round(v / total * 100)) : 0}% del mes`;
-  return `<button class="it" data-cat="${esc(cat)}"><span class="em">${emo(cat)}</span><span class="t" style="overflow:visible"><span class="fila entre" style="color:var(--ink);font-size:16px"><b>${color ? punto(color(cat)) : ''}${esc(cat)}</b><b class="num" style="flex:none">${clp(v)}</b></span>
+  return `<button class="it" data-cat="${esc(cat)}"><span class="em">${emo(cat)}</span><span class="t" style="overflow:visible"><span class="fila entre" style="color:var(--ink);font-size:16px"><b>${color ? punto(color(cat)) : ''}${esc(nomCat(cat))}</b><b class="num" style="flex:none">${clp(v)}</b></span>
     <span class="barra f" style="overflow:visible"><i class="a${n}" style="width:${w}%"></i></span><span style="margin-top:5px">${sub}</span></span></button>`;
 }
 /** Gasto acumulado del mes contra el mes anterior y el presupuesto. */
@@ -326,14 +336,21 @@ const anillo = e => { const c = 2 * Math.PI * 58, u = Math.max(0, Math.min(1, e.
 /** Color fijo por nombre: se asigna según el gasto histórico, así no cambia de un mes a otro. */
 function coloresDe(filas) { const c = {}; filas.slice(0, 8).forEach(([n], i) => c[n] = `var(--s${i + 1})`); return n => c[n] || 'var(--s0)'; }
 const colorCat = () => coloresDe(porCategoria(data.compras));
-/** Torta: hasta 5 porciones y el resto en "Otras". attr es la acción al tocar una porción. */
+const porciones = (filas, color) => filas.filter(f => f[1] > 0 && color(f[0]) !== 'var(--s0)').slice(0, 5);
+/** Lista bajo la torta: una fila por porción y, para el gris, qué hay dentro. */
+function listaTorta(filas, color, fila, que) {
+  if (filas.filter(f => f[1] > 0).length < 3) return filas.map(fila).join('');
+  const gr = porciones(filas, color), resto = filas.filter(f => !gr.includes(f)), t = suma(resto, f => f[1]); if (!resto.length) return gr.map(fila).join('');
+  return gr.map(fila).join('') + `<details class="resto"><summary class="it"><span class="t"><b>${punto('var(--s0)')}El resto: ${plural(resto.length, ...que)}</b><span>${esc(resto.slice(0, 4).map(f => f[0]).join(', '))}${resto.length > 4 ? '…' : ''}</span></span><span class="num">${clp(t)}</span></summary>${resto.map(fila).join('').replace(/(class="pt" style="background:)[^"]+/g, '$1var(--s0)')}</details>`;
+}
+/** Torta: hasta 5 porciones y las demás juntas en gris. attr es la acción al tocar una porción. */
 function torta(filas, color, attr) {
   const pos = filas.filter(f => f[1] > 0), tot = suma(pos, f => f[1]); if (pos.length < 3) return '';
-  const gr = pos.filter(([n]) => color(n) !== 'var(--s0)').slice(0, 5), otras = tot - suma(gr, f => f[1]), seg = [...gr, ...(otras > 0 ? [['', otras]] : [])];
+  const gr = porciones(filas, color), otras = tot - suma(gr, f => f[1]), seg = [...gr, ...(otras > 0 ? [['', otras]] : [])];
   const R = 100, r = 64, pt = (a, q) => (110 + q * Math.sin(a)).toFixed(2) + ' ' + (110 - q * Math.cos(a)).toFixed(2); let a = 0;
-  return `<svg class="torta" viewBox="0 0 220 220" role="img" aria-label="Reparto del gasto: ${esc(seg.map(([n, v]) => `${n || 'Otras'} ${Math.round(v / tot * 100)}%`).join(', '))}">${seg.map(([n, v]) => {
+  return `<svg class="torta" viewBox="0 0 220 220" role="img" aria-label="Reparto del gasto: ${esc(seg.map(([n, v]) => `${n || 'El resto'} ${Math.round(v / tot * 100)}%`).join(', '))}">${seg.map(([n, v]) => {
     const b = a + v / tot * 2 * Math.PI, g = b - a > Math.PI ? 1 : 0, m = (a + b) / 2, pc = Math.round(v / tot * 100);
-    const h = `<path d="M${pt(a, R)}A${R} ${R} 0 ${g} 1 ${pt(b, R)}L${pt(b, r)}A${r} ${r} 0 ${g} 0 ${pt(a, r)}Z" fill="${n ? color(n) : 'var(--s0)'}" stroke="var(--card)" stroke-width="2.5" ${n ? `data-${attr}="${esc(n)}"` : ''}><title>${esc(n || 'Otras')}: ${clp(v)} (${pc}%)</title></path>`;
+    const h = `<path d="M${pt(a, R)}A${R} ${R} 0 ${g} 1 ${pt(b, R)}L${pt(b, r)}A${r} ${r} 0 ${g} 0 ${pt(a, r)}Z" fill="${n ? color(n) : 'var(--s0)'}" stroke="var(--card)" stroke-width="2.5" ${n ? `data-${attr}="${esc(n)}"` : 'data-accion="verResto"'}><title>${esc(n || 'El resto')}: ${clp(v)} (${pc}%)</title></path>`;
     a = b; return h; }).join('')}<text x="110" y="106" font-size="22" font-weight="700">${clp(tot)}</text><text x="110" y="126" font-size="12" style="fill:var(--mut)">en total</text></svg>`;
 }
 const punto = c => `<i class="pt" style="background:${c}"></i>`;
@@ -360,7 +377,6 @@ function pintarInicio() {
   const avisos = [];
   if (e.actual && e.nivel >= 0) {
     if (e.nivel === 1 && e.proy > e.B) avisos.push([1, 'A este ritmo te pasas', `Cerrarías ${clp(e.proy - e.B)} sobre el presupuesto.`, 'data-ir="pres"']);
-    if (e.pend.length) avisos.push([0, `Faltan ${clp(e.porPagar)} en pagos fijos`, esc(e.pend.slice(0, 3).map(r => r.nombre).join(', ')) + (e.pend.length > 3 ? '…' : ''), 'data-ir="analisis"']);
   }
   const cats = porCategoria(e.items);
   cats.filter(([c, v]) => nivelCat(v, pres.cats[c]) > 0).slice(0, 3).forEach(([c, v]) => { const n = nivelCat(v, pres.cats[c]);
@@ -370,8 +386,9 @@ function pintarInicio() {
     <button class="ico" data-accion="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>${navMes()}
     ${cfg.url ? '' : '<button class="aviso n1" data-accion="ajustes"><span><b>Falta conectar tu planilla</b>Agrega la URL y el token en Ajustes</span></button>'}
     ${hero}${tarjetasIngresos(e)}${avisos.map(([n, t, s, a]) => `<button class="aviso n${n}" ${a}><span><b>${t}</b>${s}</span></button>`).join('')}
+    ${e.actual ? tarjetaPagos(e) : ''}
     <div class="card"><h2>Cómo va el mes</h2>${e.items.length ? graficoAcum(e) : '<p class="vacio">Sin movimientos este mes</p>'}</div>
-    ${cats.length ? `<div class="card"><h2>¿Dónde está tu plata?</h2>${torta(cats, colorCat(), 'cat')}<p class="mut xs" style="text-align:center">Toca una categoría para ver sus tiendas</p>${cats.slice(0, 6).map(([c, v]) => filaCat(c, v, e.gastado, colorCat())).join('')}${cats.length > 6 ? '<button class="link" data-ir="analisis">Ver todas</button>' : ''}</div>
+    ${cats.length ? `<div class="card"><h2>¿Dónde está tu plata?</h2>${torta(cats, colorCat(), 'cat')}<p class="mut xs" style="text-align:center">Toca una categoría para ver sus tiendas</p>${listaTorta(cats, colorCat(), ([c, v]) => filaCat(c, v, e.gastado, colorCat()), ['categoría', 'categorías'])}</div>
     ${tarjetaHormiga(e)}
     <div class="card"><div class="enc"><h2>Últimos movimientos</h2><button class="link" data-ir="movs">Ver todos</button></div>${[...e.items].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5).map(c => filaMov(c, true)).join('')}</div>` : ''}`;
   pintarSync();
@@ -431,6 +448,51 @@ function tarjetaMetas() {
     const p = Math.min(100, m.ahorrado / m.monto * 100), falta = m.monto - m.ahorrado, n = m.fecha ? Math.max(1, -offDe(m.fecha)) : 0;
     return `<button class="it" data-meta="${esc(m.id)}"><span class="em">${falta <= 0 ? '🎉' : '🎯'}</span><span class="t"><span class="fila entre" style="color:var(--ink);font-size:16px"><b>${esc(m.nombre)}</b><b class="num" style="flex:none">${Math.floor(p)}%</b></span>
       <span class="barra f" style="overflow:visible"><i style="width:${p}%;background:#30d158"></i></span><span style="margin-top:5px">${falta <= 0 ? '¡Meta cumplida!' : `${clp(m.ahorrado)} de ${clp(m.monto)}${n ? ` · ahorra ${clp(falta / n)} al mes` : ''}`}</span></span></button>`; }).join('') || '<p class="mut sm">Por ejemplo, un viaje o el pie de un departamento. La app calcula cuánto guardar cada mes.</p>'}</div>`;
+}
+/* ---------- Calendario de pagos ---------- */
+let calMes = 0, calDia = 0, pagoSel = null;
+const deHoy = () => new Date().getDate();
+function cuando(p, k) {
+  if (p.pagado) return 'pagado';
+  if (k !== claveMes(0)) return `${p.dia} ${MES[+k.slice(5) - 1]}`;
+  const d = p.dia - deHoy(); return d === 0 ? 'hoy' : d === 1 ? 'mañana' : d > 1 ? `en ${d} días, el ${p.dia}` : p.auto ? `suele llegar el ${p.dia}` : `venció el ${p.dia}`;
+}
+const filaPago = (p, k) => `<button class="it" ${p.auto ? `data-pagoauto="${esc(p.nombre)}"` : `data-pago="${esc(p.id)}"`}><span class="em">${p.pagado ? '✅' : p.auto ? emo(p.cat) : p.tarjeta ? '💳' : '📌'}</span><span class="t"><b>${esc(p.nombre)}</b><span class="${!p.pagado && !p.auto && k === claveMes(0) && p.dia < deHoy() ? 'sube' : ''}">${cuando(p, k)}${p.auto ? ' · detectado' : p.avisar ? ' · 🔔' : ''}</span></span><span class="num">${clp(p.monto)}</span></button>`;
+function tarjetaPagos(e) {
+  const l = e.pend.slice(0, 3);
+  return `<div class="card"><div class="enc"><h2>Próximos pagos</h2><button class="link" data-accion="calendario">Calendario</button></div>${l.length ? `<p class="mut sm" style="margin:-4px 0 4px">Faltan ${clp(suma(e.pend, p => p.monto))} este mes</p>${l.map(p => filaPago(p, e.k)).join('')}` : `<p class="mut sm">${pagosDe(e.k).length ? 'Ya está todo pagado este mes.' : 'Anota tus cuentas y te aviso el día antes.'}</p>`}</div>`;
+}
+function pintarCal() {
+  const k = claveMes(-calMes), l = pagosDe(k), falta = l.filter(p => !p.pagado), D = diasDe(k), hueco = (new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).getDay() + 6) % 7, ver = calDia ? l.filter(p => p.dia === calDia) : l;
+  $('dCal').innerHTML = `<div class="dh"><h2>📅 Próximos pagos</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">
+    <div class="mesnav"><button class="ico" data-accion="calAntes" aria-label="Mes anterior" ${calMes ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><b style="text-transform:capitalize">${nomMes(k)}</b><button class="ico" data-accion="calDespues" aria-label="Mes siguiente" ${calMes > 10 ? 'disabled' : ''}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="card"><div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span class="mut xs">${d}</span>`).join('')}${'<i></i>'.repeat(hueco)}${Array.from({ length: D }, (_, i) => { const n = i + 1, h = l.filter(p => p.dia === n), pen = h.some(p => !p.pagado);
+      return h.length ? `<button data-caldia="${n}" class="${pen ? 'pen' : 'hecho'}${!calMes && n === deHoy() ? ' hoy' : ''}" aria-pressed="${calDia === n}" aria-label="${n}: ${esc(h.map(p => p.nombre).join(', '))}">${n}</button>` : `<span class="${!calMes && n === deHoy() ? 'hoy' : ''}">${n}</span>`; }).join('')}</div>
+      <p class="mut sm" style="margin-top:10px">${falta.length ? `Faltan <b>${clp(suma(falta, p => p.monto))}</b> en ${plural(falta.length, 'pago')}` : l.length ? 'Todo pagado' : 'Sin pagos este mes'}</p></div>
+    <button class="btn" data-pago="">Agregar un pago</button>
+    ${ver.length ? `<div class="card" style="margin-top:12px"><div class="enc"><h2>${calDia ? `${calDia} de ${MESL[+k.slice(5) - 1]}` : 'Este mes'}</h2>${calDia ? '<button class="link" data-caldia="0">Ver todos</button>' : ''}</div>${ver.map(p => filaPago(p, k)).join('')}<p class="mut xs" style="margin-top:8px">Los detectados salen de tus compras repetidas: el día y el monto son aproximados. Tócalos para que te avise.</p></div>` : ''}</div>`;
+}
+function abrirPago(id, nombre) {
+  const k = claveMes(-calMes), a = nombre ? pagosDe(k).find(p => p.auto && p.nombre === nombre) : null, p = pres.pagos.find(x => x.id === id) || null, v = p || a;
+  pagoSel = { p, a, k, unico: !!(p && p.mes), tarjeta: !!(p && p.tarjeta), avisar: p ? p.avisar !== false : true };
+  const dia = v ? Math.min(v.dia, diasDe(k)) : k === claveMes(0) ? deHoy() : 1, hecho = p && pagosDe(k).find(x => x.id === p.id)?.pagado;
+  $('dPago').innerHTML = `<div class="dh"><h2>${p ? 'Editar pago' : a ? esc(a.nombre) : 'Nuevo pago'}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">
+    <label class="campo"><span>Nombre</span><input id="gNom" maxlength="40" placeholder="Ej. Dividendo" value="${v ? esc(v.nombre) : ''}"></label>
+    <label class="campo"><span>Monto aproximado</span><input id="gMonto" inputmode="numeric" data-pesos placeholder="$0" value="${v ? clp(v.monto) : ''}"></label>
+    <label class="campo"><span>Fecha de pago</span><input id="gFecha" type="date" value="${p && p.mes ? p.mes : k}-${p2(dia)}"></label>
+    <div class="chips wrap"><button class="chip" data-pagotipo="mes" aria-pressed="${!pagoSel.unico}">Todos los meses</button><button class="chip" data-pagotipo="uno" aria-pressed="${pagoSel.unico}">Una sola vez</button></div>
+    <div class="chips wrap"><button class="chip" data-pagotipo="avisar" aria-pressed="${pagoSel.avisar}">🔔 Avisarme el día antes</button><button class="chip" data-pagotipo="tarjeta" aria-pressed="${pagoSel.tarjeta}">💳 Es el pago de la tarjeta</button></div><p class="mut xs" style="margin:2px 4px 10px">Si es la tarjeta, no se suma al gasto del mes, porque esas compras ya están contadas.</p>
+    <button class="btn" data-accion="guardarPago">Guardar</button>${p ? `<button class="btn sec" data-accion="pagoHecho">${p.pagado === k ? 'Marcar como no pagado' : hecho ? 'Ya aparece en tus compras' : `Marcar pagado en ${MESL[+k.slice(5) - 1]}`}</button><button class="btn del" data-accion="borrarPago">Eliminar pago</button>` : a ? '<button class="btn sec" data-accion="noEsFijo">No es un pago fijo</button>' : ''}</div>`;
+  $('dPago').showModal();
+}
+function guardarPago(b) {
+  const nombre = $('gNom').value.trim(), monto = pesos($('gMonto').value), f = $('gFecha').value, avisa = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Guardar'; }, 1800); }, { p, unico, avisar, tarjeta } = pagoSel;
+  if (!nombre) return avisa('Falta el nombre'); if (!(monto > 0)) return avisa('Falta el monto'); if (!/^\d{4}-\d\d-\d\d$/.test(f)) return avisa('Falta la fecha');
+  if (!p && pres.pagos.length >= 30) return avisa('Máximo 30 pagos');
+  const k = f.slice(0, 7), n = { id: p?.id || 'g' + Date.now(), nombre, monto, dia: +f.slice(8), avisar, ...(tarjeta && { tarjeta }), pagado: p?.pagado || '', ...(unico ? { mes: k } : { desde: p && !p.mes && p.desde < k ? p.desde : k }) };
+  pres.pagos = p ? pres.pagos.map(x => x.id === n.id ? n : x) : [...pres.pagos, n];
+  guardarConf(); $('dPago').close(); render();
+  if (avisar && !(data.equipos || []).length) toast('Guardado. Para que te avise, activa las notificaciones en Ajustes.');
 }
 function abrirMeta(id) {
   const m = metaSel = pres.metas.find(x => x.id === id) || null;
@@ -506,10 +568,11 @@ function pintarCat() {
   const k = claveMes(mesSel), it = delMes(k).filter(c => c.categoria === catSel).sort((a, b) => b.fecha.localeCompare(a.fecha)), v = suma(it, c => c.monto), b = pres.cats[catSel];
   const n = Math.min(6, maxOff() + 1), fin = Math.max(0, Math.min(mesSel, maxOff() + 1 - n)), ms = Array.from({ length: n }, (_, i) => claveMes(fin + n - 1 - i));
   const tds = porComercio(it), col = coloresDe(porComercio(data.compras.filter(c => c.categoria === catSel)));
-  $('dCat').innerHTML = `<div class="dh"><h2>${emo(catSel)} ${esc(catSel)}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">${navMes()}
+  $('dCat').innerHTML = `<div class="dh"><h2>${emo(catSel)} ${esc(nomCat(catSel))}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">${navMes()}
     <div class="card hero"><p class="n num">${clp(v)}</p><p class="mut sm">${plural(it.length, 'movimiento')}${b ? ` · límite ${clp(b)}` : ''}</p>${b ? `<div class="barra"><i class="a${nivelCat(v, b)}" style="width:${Math.max(0, Math.min(100, v / b * 100))}%"></i></div>` : ''}
       <button class="link" data-prescat="${esc(catSel)}">${b ? 'Cambiar límite' : 'Poner un límite mensual'}</button></div>
-    ${it.length ? `<div class="card"><h2>En qué tiendas</h2>${torta(tds.map(([n, o]) => [n, o.t]), col, 'tienda')}${tds.slice(0, 12).map(f => filaTienda(f, suma(tds, x => x[1].t), col)).join('')}</div>` : ''}
+    ${catSel === 'Otros' && it.length ? '<div class="card"><p class="sm">Son compras que la app no supo clasificar. Toca un movimiento y elige su categoría: la recuerda para esa tienda.</p></div>' : ''}
+    ${it.length ? `<div class="card"><h2>En qué tiendas</h2>${torta(tds.map(([n, o]) => [n, o.t]), col, 'tienda')}${listaTorta(tds.map(([n, o]) => [n, o.t, o]), col, ([n, , o]) => filaTienda([n, o], suma(tds, x => x[1].t), col), ['tienda', 'tiendas'])}</div>` : ''}
     <div class="card"><h2>Últimos meses</h2>${barras(ms.map(m => suma(delMes(m).filter(c => c.categoria === catSel), c => c.monto)), ms.map(m => MES[+m.slice(5) - 1]), { linea: b || 0, sel: ms.indexOf(k), nivel: x => nivelCat(x, b) })}</div>
     <div class="card"><h2>Movimientos</h2>${it.map(c => filaMov(c, true)).join('') || '<p class="vacio">Nada este mes</p>'}</div></div>`;
 }
@@ -696,12 +759,18 @@ function render() {
   if ($('dCat').open) pintarCat();
   if ($('dTienda').open) pintarTienda();
   if ($('dHor').open) pintarHormiga();
+  if ($('dCal').open) pintarCal();
 }
 function ir(v) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   document.querySelectorAll('.vista').forEach(s => { s.hidden = s.id !== 'v-' + v; }); vista = v; render(); scrollTo(0, 0);
 }
 const ACC = {
+  calendario: () => { calMes = calDia = 0; pintarCal(); $('dCal').showModal(); }, calAntes: () => { calMes = Math.max(0, calMes - 1); calDia = 0; pintarCal(); }, calDespues: () => { calMes++; calDia = 0; pintarCal(); }, guardarPago,
+  pagoHecho: () => { const { p, k } = pagoSel; pres.pagos = pres.pagos.map(x => x.id === p.id ? { ...x, pagado: x.pagado === k ? '' : k } : x); guardarConf(); $('dPago').close(); render(); },
+  borrarPago: b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toca de nuevo para eliminar'; return; } pres.pagos = pres.pagos.filter(x => x.id !== pagoSel.p.id); guardarConf(); $('dPago').close(); render(); },
+  noEsFijo: () => { pres.noFijos = [...pres.noFijos, pagoSel.a.nombre].slice(-40); guardarConf(); $('dPago').close(); render(); },
+  verResto: b => { const r = b.closest('.card').querySelector('details.resto'); if (r) { r.open = true; r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } },
   nuevo: () => abrirEdit(), hormiga: () => { pintarHormiga(); if (!$('dHor').open) $('dHor').showModal(); }, masTiendas: () => { todasTiendas = !todasTiendas; render(); }, verTienda: () => { const n = tienda(editando.comercio); $('dEdit').close(); abrirTienda(n); }, sync: () => cfg.url ? cargar() : abrirAjustes(), ajustes: abrirAjustes, editarTotal: () => abrirPres(''),
   mesAntes: () => { mesSel++; render(); }, mesDespues: () => { mesSel = Math.max(0, mesSel - 1); render(); },
   dups: () => { filtro = '!dup'; ir('movs'); }, cerrar: b => b.closest('dialog').close(), guardar,
@@ -714,13 +783,17 @@ const ACC = {
 };
 document.addEventListener('click', ev => {
   if (ev.target.tagName === 'DIALOG') return ev.target.close();
-  const b = ev.target.closest('[data-accion],[data-ir],[data-mov],[data-cat],[data-prescat],[data-filtro],[data-umbral],[data-rango],[data-mesoff],[data-poner],[data-hormiga],[data-tienda],[data-tipo],[data-ing],[data-rev],[data-devcat],[data-meta],[data-sumar],[data-aviso],[data-fcat],[data-tema],[data-exp]');
+  const b = ev.target.closest('[data-accion],[data-ir],[data-mov],[data-cat],[data-prescat],[data-filtro],[data-umbral],[data-rango],[data-mesoff],[data-poner],[data-hormiga],[data-pago],[data-pagoauto],[data-pagotipo],[data-caldia],[data-tienda],[data-tipo],[data-ing],[data-rev],[data-devcat],[data-meta],[data-sumar],[data-aviso],[data-fcat],[data-tema],[data-exp]');
   if (!b) return; const d = b.dataset;
   if (d.accion) ACC[d.accion](b);
   else if (d.ir) ir(d.ir);
   else if (d.mov) { const c = data.compras.find(x => x.id === d.mov); if (c && c.id !== 'tmp') abrirEdit(c); }
   else if (d.cat) abrirCat(d.cat);
   else if (d.tienda) abrirTienda(d.tienda);
+  else if ('pago' in d) { if (!$('dCal').open) calMes = 0; abrirPago(d.pago); }
+  else if (d.pagoauto) { if (!$('dCal').open) calMes = 0; abrirPago('', d.pagoauto); }
+  else if (d.caldia) { calDia = +d.caldia === calDia ? 0 : +d.caldia; pintarCal(); }
+  else if (d.pagotipo) { if (d.pagotipo === 'avisar' || d.pagotipo === 'tarjeta') { pagoSel[d.pagotipo] = !pagoSel[d.pagotipo]; b.setAttribute('aria-pressed', pagoSel[d.pagotipo]); } else { pagoSel.unico = d.pagotipo === 'uno'; b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); } }
   else if (d.hormiga) { pres.hormiga = +d.hormiga; guardarConf(); render(); }
   else if (d.prescat) abrirPres(d.prescat);
   else if ('filtro' in d) { filtro = d.filtro; pintarMovs(); }
