@@ -155,7 +155,7 @@ const clp = n => (n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleSt
 const corto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
 const suma = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
 const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
-const EMOJI = { 'Vivienda': '🏠', 'Cuentas básicas': '💡', 'Supermercado': '🛒', 'Restaurantes y comida': '🍽️', 'Transporte': '🚗', 'Entretenimiento': '🎬', 'Ropa': '👕', 'Salud': '💊', 'Educación': '📚', 'Hogar y ferretería': '🔧', 'Tecnología': '💻', 'Compras online': '📦', 'Cuidado personal': '🧴', 'Mascotas': '🐾', 'Otros': '🏷️' };
+const EMOJI = { 'Vivienda': '🏠', 'Cuentas básicas': '💡', 'Supermercado': '🛒', 'Restaurantes y comida': '🍽️', 'Transporte': '🚗', 'Entretenimiento': '🎬', 'Ropa': '👕', 'Salud': '💊', 'Educación': '📚', 'Hogar y ferretería': '🔧', 'Tecnología': '💻', 'Compras online': '📦', 'Cuidado personal': '🧴', 'Mascotas': '🐾', 'Hobby': '🎨', 'Otros': '🏷️' };
 const emo = c => EMOJI[c] || '🏷️';
 const FIJAS = ['Vivienda', 'Cuentas básicas'];
 const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
