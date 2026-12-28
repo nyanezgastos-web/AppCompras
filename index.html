@@ -10,608 +10,527 @@
 <title>Compras</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@8.4.1/dist/ionic/ionic.esm.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.4.1/css/ionic.bundle.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.4.1/css/palettes/dark.class.css">
 <style>
-  :root { --ion-font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; }
-  .big { font-size: 40px; font-weight: 700; letter-spacing: -0.5px; margin: 4px 0 0; }
-  .muted { color: var(--ion-color-medium); font-size: 14px; }
-  .bar { height: 6px; border-radius: 3px; background: var(--ion-color-primary); margin-top: 6px; }
-  .monto { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .hero { padding: 8px 20px 16px; }
-  .sec { padding: 18px 20px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--ion-color-medium); }
-  .hl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
-  .card { background: #fff; border-radius: 14px; padding: 14px; min-width: 0; }
-  .ion-palette-dark .card { background: #1c1c1e; }
-  :root:not(.ion-palette-dark) ion-content.grouped { --background: #f2f2f7; }
-  .card .k { font-size: 12px; color: var(--ion-color-medium); }
-  .card .v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .card .s { font-size: 13px; color: var(--ion-color-medium); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .up { color: var(--ion-color-danger); } .down { color: var(--ion-color-success); }
-  .chart { margin: 0 16px; padding: 14px 12px 8px; }
-  .bars { display: flex; align-items: flex-end; gap: 4px; height: 140px; }
-  .bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
-  .bars .f { width: 100%; border-radius: 4px 4px 0 0; background: var(--ion-color-primary); min-height: 2px; }
-  .bars .f.max { background: var(--ion-color-warning); }
-  .mesnav { display: flex; align-items: center; justify-content: space-between; background: rgba(118,118,128,.12); border-radius: 10px; }
-  .mesnav .mLabel { font-weight: 600; font-size: 16px; text-transform: capitalize; }
-  .mesnav ion-button { --padding-start: 10px; --padding-end: 10px; margin: 0; }
-  .mesnav ion-button[disabled] { opacity: .25; }
-  .lc { position: relative; }
-  .lc svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
-  .lc .tip { font-size: 13px; color: var(--ion-color-medium); min-height: 18px; margin-bottom: 4px; }
-  .lc .tip b { color: var(--ion-text-color, #000); font-variant-numeric: tabular-nums; }
-  .catrow .spark { width: 84px; height: 28px; flex: none; margin: 0 10px; }
-  .catrow .meta { font-size: 12px; }
-  .chip-seg { padding: 0 16px 8px; }
-  .bars .l { font-size: 10px; color: var(--ion-color-medium); margin-top: 4px; height: 12px; }
+:root{
+  --bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#6c6c72;--line:#e3e3e8;--soft:#eeeef2;--acc:#0071e3;--accInk:#fff;--ok:#1b7f37;--okBg:#e1f7e6;--warn:#9a5700;--warnFill:#ff9500;--warnBg:#fff0d9;--bad:#d70015;--badFill:#ff3b30;--badBg:#ffe5e3; --tab:rgba(249,249,251,.92); color-scheme:light;
+}
+:root.oscuro{
+  --bg:#000;--card:#1c1c1e;--ink:#fff;--mut:#98989f;--line:#2f2f32;--soft:#2c2c2e;--acc:#0a84ff;--ok:#30d158;--okBg:#10301a;--warn:#ff9f0a;--warnFill:#ff9f0a;--warnBg:#35240a;--bad:#ff6961;--badFill:#ff453a;--badBg:#3d1513;--tab:rgba(22,22,24,.88); --accInk:#fff; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 104px)}
+.vista[hidden]{display:none}
+.num{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)} .sm{font-size:14px} .xs{font-size:13px}
+.fila{display:flex;align-items:center;gap:12px} .entre{justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}
+.top h1{font-size:34px;letter-spacing:-.4px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.ico svg,.tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gira svg{animation:g 1s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+.mesnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.mesnav b{font-size:17px}.mesnav b::first-letter{text-transform:uppercase}
+.mesnav button:disabled{opacity:.25}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+.card>h2{font-size:17px;margin-bottom:10px}
+.enc{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.enc h2{font-size:17px}
+.link{color:var(--acc);font-weight:600;font-size:15px;padding:6px 0}
+.anillo{display:block;width:156px;margin:2px auto 12px;order:-1}
+.hero.con{display:flex;flex-direction:column;align-items:center;text-align:center}.hero.con>.barra{display:none}.hero.con>.fila{display:contents}.hero.con .pill{order:1;margin-top:10px}.hero.con .duo{order:2;width:100%}
+.hero .n{font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-1.2px;margin:2px 0 4px;font-family:ui-rounded,-apple-system,system-ui,"Segoe UI",sans-serif}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.n0{background:var(--okBg);color:var(--ok)}.n1{background:var(--warnBg);color:var(--warn)}.n2{background:var(--badBg);color:var(--bad)}
+.barra{position:relative;height:10px;border-radius:6px;background:var(--soft);margin:14px 0 8px}
+.barra i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--acc)}
+.barra i.a1{background:var(--warnFill)}.barra i.a2{background:var(--badFill)}
+.barra u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.barra.f{height:6px;margin:7px 0 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.duo b,.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.aviso{display:flex;gap:12px;align-items:center;width:100%;border-radius:16px;padding:13px 14px;margin-bottom:10px;font-size:15px}
+.aviso b{display:block}
+.it{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
+.it:last-child{border-bottom:0;padding-bottom:0}
+.it .t{flex:1;min-width:0}.it .t b,.it .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .t b{font-weight:600}.it .t span{font-size:14px;color:var(--mut)}
+.it .t .fila{display:flex}.it .t .fila b:first-child{flex:1}
+.kpi b span{display:inline;font-size:inherit}.kpi b .sube{color:var(--bad)}.kpi b .baja{color:var(--ok)}
+.it>.num{font-weight:600;white-space:nowrap}
+.em{width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px}
+.mas{color:var(--ok)}.sube{color:var(--bad)}.baja{color:var(--ok)}
+.dia{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:600;margin:18px 4px 6px}.dia span:first-child::first-letter{text-transform:uppercase}
+.lista{background:var(--card);border-radius:18px;padding:4px 14px 10px}
+.busca{width:100%;height:46px;border:0;border-radius:14px;background:var(--card);padding:0 16px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;margin:0 -16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:99px;background:var(--card);padding:9px 14px;font-size:15px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:600}
+.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:6px 0}.wrap .chip{background:var(--soft)}.wrap .chip[aria-pressed=true]{background:var(--acc)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.kpi{background:var(--card);border-radius:18px;padding:14px;min-width:0}
+.kpi span{font-size:14px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+svg.g{width:100%;height:auto;display:block}svg.g text{font-size:11px;fill:var(--mut)}
+.ley{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}.ley i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.btn{display:block;width:100%;text-align:center;background:var(--acc);color:var(--accInk);font-weight:600;border-radius:14px;padding:14px;min-height:50px;margin-top:12px}
+.btn.sec{background:var(--soft);color:var(--ink)}.btn.del{background:var(--badBg);color:var(--bad)}
+.vacio{text-align:center;color:var(--mut);padding:28px 12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--tab);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+.tabs div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:48px;justify-content:center}
+.tabs button[aria-current=page]{color:var(--acc);font-weight:600}
+.tabs .add{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--accInk);margin:auto}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:s .24s ease-out}@keyframes s{from{transform:translateY(40px);opacity:0}}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 8px 8px 18px;z-index:2}.dh h2{font-size:20px}
+.db{padding:4px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.campo{display:block;background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.campo span{display:block;font-size:13px;color:var(--mut)}
+.campo input,.campo select{width:100%;border:0;background:none;padding:4px 0;font-size:17px;min-height:30px}.campo input:focus-visible,.campo select:focus-visible{outline:0}.campo:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.monto input{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{text-align:center;padding:10px;border-radius:10px;font-weight:600;font-size:15px}.seg button[aria-pressed=true]{background:var(--card)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;font-size:15px;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<ion-app>
-  <ion-tabs>
-    <ion-tab tab="resumen"><div class="ion-page">
-      <ion-header collapse="condense"><ion-toolbar><ion-title>Resumen</ion-title></ion-toolbar></ion-header>
-      <ion-content fullscreen>
-        <ion-refresher slot="fixed" id="ref1"><ion-refresher-content></ion-refresher-content></ion-refresher>
-        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Resumen</ion-title></ion-toolbar></ion-header>
-        <div class="hero">
-          <div class="mesnav"><ion-button fill="clear" class="mPrev" aria-label="Mes anterior"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-back.svg"></ion-icon></ion-button>
-            <span class="mLabel"></span>
-            <ion-button fill="clear" class="mNext" aria-label="Mes siguiente"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-forward.svg"></ion-icon></ion-button></div>
-          <p class="big" id="total">$0</p>
-          <p class="muted" id="totalSub"></p>
-        </div>
-        <div class="card chart lc" style="margin:0 16px"><div class="tip" id="tipRes"></div><div id="lcRes"></div></div>
-        <ion-list inset id="dupWrap" style="display:none">
-          <ion-item button id="dupBtn"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>
-            <ion-label><span id="dupLabel"></span></ion-label></ion-item>
-        </ion-list>
-        <div class="sec">Por categoría · toca una para ver el detalle</div>
-        <ion-list inset id="catList"></ion-list>
-      </ion-content>
-    </div></ion-tab>
-
-    <ion-tab tab="compras"><div class="ion-page">
-      <ion-header collapse="condense"><ion-toolbar><ion-title>Compras</ion-title></ion-toolbar></ion-header>
-      <ion-content fullscreen>
-        <ion-refresher slot="fixed" id="ref2"><ion-refresher-content></ion-refresher-content></ion-refresher>
-        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Compras</ion-title></ion-toolbar>
-          <ion-toolbar><ion-searchbar id="buscar" placeholder="Buscar comercio"></ion-searchbar></ion-toolbar>
-        </ion-header>
-        <ion-list id="comprasList"></ion-list>
-        <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-          <ion-fab-button id="addBtn"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/add.svg"></ion-icon></ion-fab-button>
-        </ion-fab>
-      </ion-content>
-    </div></ion-tab>
-
-    <ion-tab tab="analisis"><div class="ion-page">
-      <ion-header collapse="condense"><ion-toolbar><ion-title>Análisis</ion-title></ion-toolbar></ion-header>
-      <ion-content fullscreen class="grouped">
-        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Análisis</ion-title></ion-toolbar></ion-header>
-        <div class="hero" style="padding-bottom:4px">
-          <div class="mesnav"><ion-button fill="clear" class="mPrev" aria-label="Mes anterior"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-back.svg"></ion-icon></ion-button>
-            <span class="mLabel"></span>
-            <ion-button fill="clear" class="mNext" aria-label="Mes siguiente"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-forward.svg"></ion-icon></ion-button></div>
-        </div>
-        <div class="sec">Gasto mes a mes</div>
-        <div class="chip-seg"><ion-segment id="rango" value="12">
-          <ion-segment-button value="6"><ion-label>6 meses</ion-label></ion-segment-button>
-          <ion-segment-button value="12"><ion-label>12 meses</ion-label></ion-segment-button>
-          <ion-segment-button value="0"><ion-label>Todo</ion-label></ion-segment-button>
-        </ion-segment></div>
-        <div class="card chart lc"><div class="tip" id="tipMes"></div><div id="lcMes"></div></div>
-        <div class="sec">Categorías mes a mes · vs su promedio</div>
-        <ion-list inset id="catTrend"></ion-list>
-        <div class="sec">Highlights</div>
-        <div class="hl" id="hl"></div>
-        <div class="sec">Gasto por día del mes</div>
-        <div class="card chart"><div class="bars" id="chDias"></div></div>
-        <div class="sec">Por día de la semana (total del mes)</div>
-        <div class="card chart"><div class="bars" id="chSemana"></div></div>
-        <div class="sec">Comercios donde más gastas</div>
-        <ion-list inset id="topCom"></ion-list>
-        <div class="sec">Productos donde más gastas (boletas)</div>
-        <ion-list inset id="topProd"></ion-list>
-        <div style="height:24px"></div>
-      </ion-content>
-    </div></ion-tab>
-
-    <ion-tab tab="ajustes"><div class="ion-page">
-      <ion-header collapse="condense"><ion-toolbar><ion-title>Ajustes</ion-title></ion-toolbar></ion-header>
-      <ion-content fullscreen>
-        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Ajustes</ion-title></ion-toolbar></ion-header>
-        <ion-list inset>
-          <ion-item><ion-input id="cfgUrl" label="URL API" label-placement="stacked" placeholder="https://script.google.com/macros/s/.../exec"></ion-input></ion-item>
-          <ion-item><ion-input id="cfgToken" label="Token" label-placement="stacked" type="password"></ion-input></ion-item>
-        </ion-list>
-        <ion-list inset>
-          <ion-item button id="saveCfg"><ion-label color="primary">Guardar</ion-label></ion-item>
-          <ion-item button id="syncBtn"><ion-label color="primary">Leer correos ahora</ion-label></ion-item>
-        </ion-list>
-        <ion-list inset>
-          <ion-item button id="expMes"><ion-label color="primary">Exportar mes seleccionado (CSV)</ion-label></ion-item>
-          <ion-item button id="expTodo"><ion-label color="primary">Exportar todo (CSV)</ion-label></ion-item>
-          <ion-item button id="expProd"><ion-label color="primary">Exportar productos de boletas (CSV)</ion-label></ion-item>
-        </ion-list>
-        <ion-list inset>
-          <ion-item><ion-select id="tema" label="Apariencia" interface="action-sheet" value="sistema">
-            <ion-select-option value="sistema">Según el sistema</ion-select-option>
-            <ion-select-option value="claro">Claro</ion-select-option>
-            <ion-select-option value="oscuro">Oscuro</ion-select-option>
-          </ion-select></ion-item>
-        </ion-list>
-      </ion-content>
-    </div></ion-tab>
-
-    <ion-tab-bar slot="bottom">
-      <ion-tab-button tab="resumen"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/pie-chart.svg"></ion-icon><ion-label>Resumen</ion-label></ion-tab-button>
-      <ion-tab-button tab="compras"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/receipt.svg"></ion-icon><ion-label>Compras</ion-label></ion-tab-button>
-      <ion-tab-button tab="analisis"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/bar-chart.svg"></ion-icon><ion-label>Análisis</ion-label></ion-tab-button>
-      <ion-tab-button tab="ajustes"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/settings.svg"></ion-icon><ion-label>Ajustes</ion-label></ion-tab-button>
-    </ion-tab-bar>
-  </ion-tabs>
-
-  <ion-modal id="editModal">
-    <ion-header><ion-toolbar>
-      <ion-buttons slot="start"><ion-button id="cancelEdit">Cancelar</ion-button></ion-buttons>
-      <ion-title id="editTitle">Nueva compra</ion-title>
-      <ion-buttons slot="end"><ion-button id="saveEdit" strong>Guardar</ion-button></ion-buttons>
-    </ion-toolbar></ion-header>
-    <ion-content class="ion-padding grouped">
-      <ion-list inset>
-        <ion-item><ion-input id="fMonto" label="Monto" type="number" inputmode="numeric" placeholder="0"></ion-input></ion-item>
-        <ion-item><ion-input id="fComercio" label="Comercio" placeholder="Ej. Lider"></ion-input></ion-item>
-        <ion-item><ion-select id="fCat" label="Categoría" interface="action-sheet"></ion-select></ion-item>
-        <ion-item><ion-input id="fFecha" label="Fecha" type="datetime-local"></ion-input></ion-item>
-        <ion-item><ion-input id="fNota" label="Nota" placeholder="Opcional"></ion-input></ion-item>
-      </ion-list>
-      <div id="itemsWrap" style="display:none">
-        <div class="sec" style="padding-left:20px">Detalle de la boleta</div>
-        <ion-list inset id="itemsList"></ion-list>
-      </div>
-      <ion-list inset id="alertWrap" style="display:none">
-        <ion-item lines="none"><ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>
-          <ion-label class="ion-text-wrap">Puede ser la misma compra que anotaste a mano y que después llegó por correo, o al revés.</ion-label></ion-item>
-        <ion-item button id="notDupBtn"><ion-label color="primary">No es duplicado</ion-label></ion-item>
-      </ion-list>
-      <ion-list inset id="delWrap"><ion-item button id="delBtn"><ion-label color="danger">Eliminar compra</ion-label></ion-item></ion-list>
-    </ion-content>
-  </ion-modal>
-  <ion-modal id="catModal">
-    <ion-header><ion-toolbar>
-      <ion-buttons slot="start"><ion-button id="catClose">Cerrar</ion-button></ion-buttons>
-      <ion-title id="catTitle">Categoría</ion-title>
-    </ion-toolbar></ion-header>
-    <ion-content class="grouped">
-      <div class="hero" style="padding-top:14px">
-        <div class="mesnav"><ion-button fill="clear" class="mPrev" aria-label="Mes anterior"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-back.svg"></ion-icon></ion-button>
-            <span class="mLabel"></span>
-            <ion-button fill="clear" class="mNext" aria-label="Mes siguiente"><ion-icon slot="icon-only" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/chevron-forward.svg"></ion-icon></ion-button></div>
-        <p class="big" id="catTotal">$0</p>
-        <p class="muted" id="catSub"></p>
-      </div>
-      <div class="card chart lc" style="margin:0 16px"><div class="tip" id="tipCat"></div><div id="lcCat"></div></div>
-      <div class="sec">Comercios en esta categoría</div>
-      <ion-list inset id="catCom"></ion-list>
-      <div class="sec">Compras del mes</div>
-      <ion-list inset id="catCompras"></ion-list>
-      <div style="height:24px"></div>
-    </ion-content>
-  </ion-modal>
-  <ion-toast id="toast" duration="6000"></ion-toast>
-</ion-app>
+<main>
+  <section class="vista" id="v-inicio"></section>
+  <section class="vista" id="v-movs" hidden>
+    <div class="top"><h1>Movimientos</h1></div>
+    <input class="busca" id="buscar" type="search" placeholder="Buscar comercio o nota" aria-label="Buscar">
+    <div class="chips" id="filtros"></div>
+    <div id="movs"></div>
+  </section>
+  <section class="vista" id="v-pres" hidden></section>
+  <section class="vista" id="v-analisis" hidden></section>
+</main>
+<nav class="tabs" aria-label="Principal"><div>
+  <button data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-ir="movs"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Movimientos</button>
+  <button class="add" data-accion="nuevo" aria-label="Agregar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-ir="pres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Presupuesto</button>
+  <button data-ir="analisis"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>Análisis</button>
+</div></nav>
+<dialog id="dEdit"></dialog><dialog id="dCat"></dialog><dialog id="dPres"></dialog><dialog id="dAjustes"></dialog>
+<div id="toast" role="status"></div>
 
 <script>
+'use strict';
+/* ---------- Base ---------- */
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const limpio = s => String(s).replace(/^(TUU|MERPAGO|MERCADOPAGO|MP|SUMUP|GETNET|FLOW|KLAP|PAYU|DLOCAL|PAYPAL)\s*[*\-:.]?\s*/i, '');
-const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
+const clp = n => (n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('es-CL');
+const corto = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
+const suma = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
+const EMOJI = { 'Vivienda': '🏠', 'Cuentas básicas': '💡', 'Supermercado': '🛒', 'Restaurantes y comida': '🍽️', 'Transporte': '🚗', 'Entretenimiento': '🎬', 'Ropa': '👕', 'Salud': '💊', 'Educación': '📚', 'Hogar y ferretería': '🔧', 'Tecnología': '💻', 'Compras online': '📦', 'Cuidado personal': '🧴', 'Mascotas': '🐾', 'Otros': '🏷️' };
+const emo = c => EMOJI[c] || '🏷️';
+const DEVOLUCIONES = false;   // pendiente: activar cuando se integren los ingresos
+const FIJAS = ['Vivienda', 'Cuentas básicas'];
+const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
 let cfg = store.get('cfg', { url: '', token: '' });
 let data = store.get('data', { compras: [], categorias: ['Otros'], items: [] });
-const itemsDe = id => (data.items || []).filter(it => it.compraId === id);
-let editing = null;
+let pres = Object.assign({ total: 0, cats: {}, umbral: 80 }, store.get('pres', {}));
+let mesSel = 0, vista = 'inicio', filtro = '', catSel = null, editando = null, form = {}, cargando = false, rango = 12;
 
-function toast(msg) { $('toast').message = msg; $('toast').present(); }
+let tToast;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), 4500); }
 
-async function api(params = {}) {
-  if (!cfg.url) { toast('Configura la URL en Ajustes'); return null; }
-  const q = new URLSearchParams({ token: cfg.token, ...params });
-  const r = await fetch(cfg.url + '?' + q);
+/* ---------- Servidor (Apps Script) ---------- */
+async function pedir(opts, params) {
+  const r = await fetch(cfg.url + (params ? '?' + new URLSearchParams({ token: cfg.token, ...params }) : ''), opts);
   const txt = await r.text();
-  try { return JSON.parse(txt); }
-  catch { throw new Error('El backend no devolvió datos (' + r.status + '): ' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)); }
+  let j; try { j = JSON.parse(txt); } catch { throw new Error('El servidor no devolvió datos (' + r.status + ')'); }
+  if (j.error) throw new Error(j.error === 'unauthorized' ? 'El token no coincide. Revísalo en Ajustes.' : j.error);
+  return j;
 }
-async function post(body) {
-  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-                                    body: JSON.stringify({ token: cfg.token, ...body }) });
-  return r.json();
-}
+const post = body => pedir({ method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: cfg.token, ...body }) });
+const msgError = e => /load failed|failed to fetch|networkerror/i.test(e.message) ? 'Sin conexión. Mostrando lo último guardado.' : e.message;
 
-let onlyDups = false;
-
-async function load(params) {
+async function cargar(leerCorreos = true) {
+  if (!cfg.url || cargando) return;
+  cargando = true; pintarSync();
   try {
-    const res = await api(params);
-    if (res && !res.error) {
-      data = res; store.set('data', data); render();
-      const s = res.sync;
-      if (s && (s.nuevas || s.omitidas))
-        toast(`${s.nuevas} compras nuevas` + (s.omitidas ? `, ${s.omitidas} repetidas omitidas` : ''));
-    }
-    else if (res) toast('Error: ' + res.error);
-  } catch (e) { toast((e && e.message && e.message !== 'Load failed' && e.message !== 'Failed to fetch') ? e.message : 'Sin conexión con ' + (cfg.url || '').slice(0, 45) + '…'); }
+    data = await pedir(undefined, leerCorreos ? { action: 'sync' } : {});
+    store.set('data', data); render();
+    const s = data.sync;
+    if (s && s.nuevas) toast(plural(s.nuevas, 'compra nueva', 'compras nuevas'));
+    avisarNivel();
+  } catch (e) { toast(msgError(e)); }
+  cargando = false; pintarSync();
 }
+function pintarSync() { $('sync')?.classList.toggle('gira', cargando); }
 
-function monthOf(offset) {
-  const d = new Date(); const t = new Date(d.getFullYear(), d.getMonth() - offset, 1);
-  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
-}
+/* ---------- Fechas ---------- */
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const p2 = n => String(n).padStart(2, '0');
+const claveMes = off => { const d = new Date(), t = new Date(d.getFullYear(), d.getMonth() - off, 1); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}`; };
+const offDe = k => { const d = new Date(); return (d.getFullYear() - +k.slice(0, 4)) * 12 + d.getMonth() + 1 - +k.slice(5, 7); };
+const nomMes = k => MESL[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+const diasDe = k => new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate();
+const maxOff = () => Math.max(0, offDe(data.compras.reduce((a, c) => c.fecha < a ? c.fecha : a, claveMes(0) + '-01')));
+const delMes = k => data.compras.filter(c => c.fecha.startsWith(k));
+const fechaCorta = f => `${+f.slice(8, 10)} ${MES[+f.slice(5, 7) - 1]}`;
 
-/* ---------- Mes seleccionado (compartido por Resumen, Análisis y detalle) ---------- */
-let mesSel = 0;           // 0 = mes actual, 1 = anterior, ...
-let catSel = null;        // categoría abierta en el detalle
-let rangoSel = 12;        // meses en el gráfico mes a mes (0 = todo)
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const mesCorto = k => MESES[+k.slice(5) - 1] + (k.slice(5) === '01' ? ' ' + k.slice(2, 4) : '');
-const mesLargo = k => MESES_L[+k.slice(5) - 1] + ' ' + k.slice(0, 4);
-const offDe = k => { const d = new Date(); return (d.getFullYear() - +k.slice(0, 4)) * 12 + d.getMonth() + 1 - +k.slice(5); };
-function mesMasAntiguo() {
-  return data.compras.reduce((a, c) => c.fecha < a ? c.fecha : a, monthOf(0)).slice(0, 7);
-}
-function setMes(off) {
-  mesSel = Math.max(0, Math.min(off, offDe(mesMasAntiguo())));
-  render();
-}
-function pintarNav() {
-  document.querySelectorAll('.mesnav').forEach(n => {
-    n.querySelector('.mLabel').textContent = mesLargo(monthOf(mesSel));
-    n.querySelector('.mNext').disabled = mesSel === 0;
-    n.querySelector('.mPrev').disabled = mesSel >= offDe(mesMasAntiguo());
-  });
-}
-
-/* ---------- Agregados por mes ---------- */
-function agregados() {
-  const porMes = {};
+/* ---------- Cálculos ---------- */
+/** Gastos que se repiten: están en 3 o más de los últimos 4 meses cerrados, con monto parecido. */
+function recurrentes() {
+  const ult = [1, 2, 3, 4].map(claveMes), hoy = claveMes(0), g = {};
   data.compras.forEach(c => {
-    const k = c.fecha.slice(0, 7);
-    const a = (porMes[k] ||= { total: 0, n: 0, cats: {} });
-    a.total += c.monto; a.n++;
-    a.cats[c.categoria] = (a.cats[c.categoria] || 0) + c.monto;
+    const m = c.fecha.slice(0, 7); if (c.monto <= 0 || (m !== hoy && !ult.includes(m))) return;
+    const o = (g[limpio(c.comercio).toUpperCase()] ||= { cat: c.categoria, m: {}, n: {}, dia: [] });
+    o.m[m] = (o.m[m] || 0) + c.monto; o.n[m] = (o.n[m] || 0) + 1; if (m !== hoy) o.dia.push(+c.fecha.slice(8, 10));
   });
-  return porMes;
+  return Object.entries(g).map(([nombre, o]) => {
+    const v = ult.filter(m => o.m[m]).map(m => o.m[m]), prom = suma(v) / (v.length || 1);
+    const ok = v.length >= 3 && ult.every(m => (o.n[m] || 0) <= 1) && (Math.max(...v) - Math.min(...v)) <= prom * .25;
+    return { ok, nombre, cat: o.cat, monto: prom, dia: Math.round(suma(o.dia) / (o.dia.length || 1)), pagado: !!o.m[hoy] };
+  }).filter(r => r.ok).sort((a, b) => a.dia - b.dia);
 }
-function serieMeses(n, finOff = 0) {           // n meses terminando en finOff; n = 0 -> todo el historial
-  const desde = n ? finOff + n - 1 : Math.max(offDe(mesMasAntiguo()), finOff);
-  const out = [];
-  for (let o = desde; o >= finOff; o--) out.push(monthOf(o));
-  return out;
+/** Gasto variable: lo del día a día, sin arriendo, cuentas ni los pagos recurrentes. */
+function variable(k, rec) {
+  const fijos = new Set(rec.map(r => r.nombre)), tope = pres.total ? pres.total * .15 : Infinity;
+  return suma(delMes(k).filter(c => !FIJAS.includes(c.categoria) && !fijos.has(limpio(c.comercio).toUpperCase()) && c.monto < tope), c => c.monto);
 }
-
-/* ---------- Gráfico de línea (SVG propio, sin librerías) ---------- */
-function lineChart(el, tip, meses, vals, { sel, avg, onPick, color = 'var(--ion-color-primary)' } = {}) {
-  const W = 340, H = 150, L = 38, R = 8, T = 10, B = 22;
-  const max = Math.max(...vals, avg || 0, 1) * 1.1;
-  const x = i => L + (meses.length < 2 ? (W - L - R) / 2 : i * (W - L - R) / (meses.length - 1));
-  const y = v => T + (H - T - B) * (1 - v / max);
-  const pts = vals.map((v, i) => [x(i), y(v)]);
-  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const area = path + ` L${x(vals.length - 1).toFixed(1)} ${H - B} L${x(0).toFixed(1)} ${H - B} Z`;
-  const grid = [0, .5, 1].map(f => { const v = max / 1.1 * f; return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/>
-      <text x="${L - 6}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${k(v)}</text>`; }).join('');
-  const paso = Math.ceil(meses.length / 6);
-  const xl = meses.map((m, i) => (i % paso === 0 || i === meses.length - 1) && (i === meses.length - 1 || meses.length - 1 - i >= paso / 2)
-    ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".55">${mesCorto(m)}</text>` : '').join('');
-  const iSel = meses.indexOf(sel);
-  const avgL = avg ? `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ion-color-warning)" stroke-dasharray="4 3" stroke-width="1.5"/>` : '';
-  const dots = meses.length <= 24 ? pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === iSel ? 5 : 2.5}" fill="${i === iSel ? color : 'var(--ion-background-color, #fff)'}" stroke="${color}" stroke-width="1.5"/>`).join('')
-    : (iSel >= 0 ? `<circle cx="${pts[iSel][0]}" cy="${pts[iSel][1]}" r="5" fill="${color}"/>` : '');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="color:var(--ion-text-color,#000)">${grid}
-    <path d="${area}" fill="${color}" opacity=".10"/>${avgL}
-    <path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${xl}
-    <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="currentColor" opacity="0"/></svg>`;
-  const svg = el.querySelector('svg');
-  const show = i => {
-    const prom = avg ? ` · promedio ${clp(avg)}` : '';
-    tip.innerHTML = `${mesLargo(meses[i])}${meses[i] === monthOf(0) ? ' (en curso)' : ''}: <b>${clp(vals[i])}</b>${prom}`;
-    const c = svg.querySelector('.cur'); c.setAttribute('x1', x(i)); c.setAttribute('x2', x(i)); c.setAttribute('opacity', '.3');
-  };
-  const idx = ev => {
-    const r = svg.getBoundingClientRect(), px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
-    let b = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - px) < Math.abs(pts[b][0] - px)) b = i; }); return b;
-  };
-  svg.addEventListener('pointermove', e => show(idx(e)));
-  svg.addEventListener('click', e => { const i = idx(e); show(i); onPick && onPick(meses[i]); });
-  show(iSel >= 0 ? iSel : vals.length - 1);
+function estadoMes(off) {
+  const k = claveMes(off), items = delMes(k), gastado = suma(items, c => c.monto), D = diasDe(k), actual = off === 0;
+  const d = actual ? new Date().getDate() : D, B = pres.total, rec = actual ? recurrentes() : [];
+  const pend = rec.filter(r => !r.pagado), porPagar = suma(pend, r => r.monto);
+  let proy = gastado;
+  if (actual) {
+    const prev = [1, 2, 3].map(claveMes).filter(m => delMes(m).length);
+    const ritmoPrev = prev.length ? suma(prev, m => variable(m, rec) / diasDe(m)) / prev.length : null;
+    const v = Math.max(0, variable(k, rec));
+    // Los primeros días pesan poco: se mezclan con el ritmo de los meses anteriores.
+    const ritmo = ritmoPrev === null ? v / d : (v + ritmoPrev * 5) / (d + 5);
+    proy = gastado + porPagar + ritmo * (D - d);
+  }
+  const uso = B ? gastado / B * 100 : 0, libre = B - gastado - porPagar;
+  const nivel = !B ? -1 : gastado > B ? 2 : uso >= pres.umbral || (actual && proy > B * 1.02) ? 1 : 0;
+  return { k, items, gastado, D, d, actual, B, pend, porPagar, proy, uso, libre, nivel, diario: Math.max(0, libre) / (D - d + 1) };
 }
-
-function sparkline(vals, color = 'var(--ion-color-primary)') {
-  const W = 84, H = 28, max = Math.max(...vals, 1);
-  const pts = vals.map((v, i) => `${(i * (W - 4) / Math.max(vals.length - 1, 1) + 2).toFixed(1)},${(H - 3 - (H - 6) * v / max).toFixed(1)}`).join(' ');
-  const last = pts.split(' ').pop().split(',');
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/>
-    <circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${color}"/></svg>`;
+const nivelCat = (v, b) => !b ? 0 : v > b ? 2 : v / b * 100 >= pres.umbral ? 1 : 0;
+function porCategoria(items) {
+  const r = {}; items.forEach(c => r[c.categoria] = (r[c.categoria] || 0) + c.monto);
+  return Object.entries(r).sort((a, b) => b[1] - a[1]);
+}
+function porComercio(items) {
+  const r = {}; items.forEach(c => { const o = r[limpio(c.comercio).toUpperCase()] ||= { t: 0, n: 0 }; o.t += c.monto; o.n++; });
+  return Object.entries(r).filter(([, o]) => o.t > 0).sort((a, b) => b[1].t - a[1].t);
+}
+/** Promedio de los últimos 3 meses cerrados con datos, redondeado. */
+function sugerido(cat) {
+  const v = [1, 2, 3].map(o => delMes(claveMes(o))).filter(l => l.length).map(l => suma(cat ? l.filter(c => c.categoria === cat) : l, c => c.monto));
+  const p = v.length ? suma(v) / v.length : 0, paso = p > 2e5 ? 1e4 : 5e3;
+  return Math.max(0, Math.round(p / paso) * paso);
+}
+/** Avisa una sola vez por mes cada vez que se sube de nivel. */
+function avisarNivel() {
+  const e = estadoMes(0), u = store.get('nivelVisto', {});
+  const antes = u.k === e.k ? u.n : 0;
+  if (e.nivel > antes) toast(e.nivel === 2 ? `Superaste tu presupuesto por ${clp(e.gastado - e.B)}` : `Ojo: llevas ${Math.round(e.uso)}% del presupuesto del mes`);
+  store.set('nivelVisto', { k: e.k, n: Math.max(0, e.nivel) });
 }
 
-function renderResumen() {
-  pintarNav();
-  const mes = monthOf(mesSel);
-  const ag = agregados(), meses12 = serieMeses(12, Math.max(0, mesSel - 5));
-  lineChart($('lcRes'), $('tipRes'), meses12, meses12.map(k => ag[k]?.total || 0), { sel: mes, onPick: k => setMes(offDe(k)) });
-  const items = data.compras.filter(c => c.fecha.startsWith(mes));
-  const total = items.reduce((s, c) => s + c.monto, 0);
-  $('total').textContent = clp(total);
-  $('totalSub').textContent = `${items.length} compras`;
-  const byCat = {};
-  items.forEach(c => byCat[c.categoria] = (byCat[c.categoria] || 0) + c.monto);
-  const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  $('catList').innerHTML = rows.map(([cat, v]) => `
-    <ion-item button detail data-cat="${cat}"><ion-label>
-      <div style="display:flex;justify-content:space-between"><span>${cat}</span><span class="monto">${clp(v)}</span></div>
-      <div class="bar" style="width:${total ? (v / total * 100) : 0}%"></div>
-    </ion-label></ion-item>`).join('') || '<ion-item><ion-label class="muted">Sin compras este mes</ion-label></ion-item>';
-  $('catList').querySelectorAll('[data-cat]').forEach(el => el.addEventListener('click', () => abrirCat(el.dataset.cat)));
-  const nDup = data.compras.filter(c => c.alerta).length;
-  $('dupWrap').style.display = nDup ? '' : 'none';
-  $('dupLabel').textContent = `${nDup} posible${nDup > 1 ? 's' : ''} duplicado${nDup > 1 ? 's' : ''} por revisar`;
+/* ---------- Piezas ---------- */
+const navMes = () => `<div class="mesnav"><button class="ico" data-accion="mesAntes" aria-label="Mes anterior" ${mesSel >= maxOff() ? 'disabled' : ''}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <b>${nomMes(claveMes(mesSel))}</b><button class="ico" data-accion="mesDespues" aria-label="Mes siguiente" ${mesSel ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>`;
+function filaMov(c, conFecha) {
+  const boleta = (data.items || []).some(i => i.compraId === c.id);
+  const sub = [conFecha ? fechaCorta(c.fecha) : c.fecha.slice(11, 16), c.monto < 0 ? 'te devolvieron' : c.categoria, boleta && 'boleta', c.nota && !/^(Crédito|Débito|Transferencia)/.test(c.nota) && c.nota].filter(Boolean).join(' · ');
+  return `<button class="it" data-mov="${esc(c.id)}"><span class="em">${c.monto < 0 ? '↩️' : emo(c.categoria)}</span><span class="t"><b>${esc(limpio(c.comercio))}</b><span>${c.alerta ? '⚠️ posible duplicado · ' : ''}${esc(sub)}</span></span>
+    <span class="num ${c.monto < 0 ? 'mas' : ''}">${c.monto < 0 ? '+' + clp(-c.monto) : clp(c.monto)}</span></button>`;
+}
+function filaCat(cat, v, total) {
+  const b = pres.cats[cat], n = nivelCat(v, b), w = Math.max(0, Math.min(100, b ? v / b * 100 : total > 0 ? v / total * 100 : 0));
+  const sub = b ? (v > b ? `<span class="sube">${clp(v - b)} sobre el límite</span>` : `quedan ${clp(b - v)} de ${clp(b)}`) : `${total > 0 ? Math.max(0, Math.round(v / total * 100)) : 0}% del mes`;
+  return `<button class="it" data-cat="${esc(cat)}"><span class="em">${emo(cat)}</span><span class="t" style="overflow:visible"><span class="fila entre" style="color:var(--ink);font-size:16px"><b>${esc(cat)}</b><b class="num" style="flex:none">${clp(v)}</b></span>
+    <span class="barra f" style="overflow:visible"><i class="a${n}" style="width:${w}%"></i></span><span style="margin-top:5px">${sub}</span></span></button>`;
+}
+/** Gasto acumulado del mes contra el mes anterior y el presupuesto. */
+function graficoAcum(e) {
+  const W = 340, H = 170, L = 34, R = 6, T = 10, Bm = 20;
+  const acum = (k, hasta) => { const a = Array(hasta).fill(0); delMes(k).forEach(c => { const i = +c.fecha.slice(8, 10) - 1; if (i < hasta) a[i] += c.monto; }); let s = 0; return a.map(v => s += v); };
+  const act = acum(e.k, e.d), kp = claveMes(offDe(e.k) + 1), ant = delMes(kp).length ? acum(kp, Math.min(diasDe(kp), e.D)) : [];
+  const max = Math.max(...act, ...ant, e.B, 1) * 1.06, x = i => L + i * (W - L - R) / (e.D - 1), y = v => T + (H - T - Bm) * (1 - Math.max(0, v) / max);
+  const lin = a => a.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  const col = ['var(--acc)', 'var(--warnFill)', 'var(--badFill)'][Math.max(0, e.nivel)];
+  return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto acumulado: ${clp(e.gastado)}">
+    ${[0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(max / 1.06 * f)}" y2="${y(max / 1.06 * f)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(max / 1.06 * f) + 4}" text-anchor="end">${corto(max / 1.06 * f)}</text>`).join('')}
+    ${e.B ? `<line x1="${L}" x2="${W - R}" y1="${y(e.B)}" y2="${y(e.B)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/>` : ''}
+    <path d="${lin(ant)}" fill="none" stroke="var(--mut)" stroke-width="1.6" opacity=".55"/>
+    <path d="${lin(act)}L${x(act.length - 1)} ${H - Bm}L${L} ${H - Bm}Z" fill="${col}" opacity=".12"/><path d="${lin(act)}" fill="none" stroke="${col}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(act.length - 1)}" cy="${y(act.at(-1))}" r="4.5" fill="${col}"/>
+    ${[1, 10, 20, e.D].map(d => `<text x="${x(d - 1)}" y="${H - 4}" text-anchor="${d === e.D ? 'end' : 'middle'}">${d}</text>`).join('')}</svg>
+    <div class="ley"><span><i style="background:${col}"></i>Este mes</span>${ant.length ? '<span><i style="background:var(--mut)"></i>Mes anterior</span>' : ''}${e.B ? '<span><i style="background:var(--ink)"></i>Presupuesto</span>' : ''}</div>`;
+}
+function barras(vals, labs, { linea = 0, sel = -1, nivel, accion } = {}) {
+  const W = 340, H = 160, L = 34, T = 10, B = 20, max = Math.max(...vals, linea, 1) * 1.06, bw = (W - L) / vals.length, y = v => T + (H - T - B) * (1 - Math.max(0, v) / max);
+  const paso = Math.ceil(vals.length / 8);
+  return `<svg class="g" viewBox="0 0 ${W} ${H}">${[0, .5, 1].map(f => `<line x1="${L}" x2="${W}" y1="${y(max / 1.06 * f)}" y2="${y(max / 1.06 * f)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(max / 1.06 * f) + 4}" text-anchor="end">${corto(max / 1.06 * f)}</text>`).join('')}
+    ${vals.map((v, i) => `<g ${accion ? `data-${accion}="${i}" style="cursor:pointer"` : ''}><title>${labs[i]}: ${clp(v)}</title><rect x="${L + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>
+      <rect x="${L + i * bw + bw * .16}" y="${y(v)}" width="${bw * .68}" height="${Math.max(0, H - B - y(v))}" rx="3" fill="${nivel && nivel(v) === 2 ? 'var(--badFill)' : 'var(--acc)'}" opacity="${sel < 0 || sel === i ? 1 : .42}"/>
+      ${(vals.length - 1 - i) % paso === 0 ? `<text x="${L + i * bw + bw / 2}" y="${H - 5}" text-anchor="middle">${labs[i]}</text>` : ''}</g>`).join('')}
+    ${linea ? `<line x1="${L}" x2="${W}" y1="${y(linea)}" y2="${y(linea)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/>` : ''}</svg>`;
 }
 
-function renderCompras() {
-  const q = ($('buscar').value || '').toLowerCase();
-  const items = data.compras.filter(c => c.comercio.toLowerCase().includes(q) && (!onlyDups || c.alerta));
-  const groups = {};
-  items.forEach(c => (groups[c.fecha.slice(0, 10)] ||= []).push(c));
-  $('comprasList').innerHTML = Object.entries(groups).map(([day, list]) => {
-    const label = new Date(day + 'T12:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
-    return `<ion-item-divider sticky><ion-label>${label}</ion-label></ion-item-divider>` +
-      list.map(c => `
-      <ion-item button data-id="${c.id}">
-        ${c.alerta ? '<ion-icon src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/svg/warning.svg" color="warning" slot="start"></ion-icon>' : ''}
-        <ion-label><h2>${limpio(c.comercio)}</h2><p>${c.categoria}${c.origen === 'manual' ? ' · manual' : ''}${itemsDe(c.id).length ? ' · boleta' : ''}${c.alerta ? ' · <span style="color:var(--ion-color-warning-shade)">posible duplicado</span>' : ''}</p></ion-label>
-        <ion-note slot="end" class="monto">${clp(c.monto)}</ion-note>
-      </ion-item>`).join('');
-  }).join('');
-  $('comprasList').querySelectorAll('ion-item[data-id]').forEach(el =>
-    el.addEventListener('click', () => openEdit(data.compras.find(c => c.id === el.dataset.id))));
+const anillo = e => { const c = 2 * Math.PI * 58, u = Math.max(0, Math.min(1, e.uso / 100)), col = ['#30d158', 'var(--warnFill)', 'var(--badFill)'][Math.max(0, e.nivel)];
+  return `<svg class="anillo" viewBox="0 0 148 148" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="18" transform="rotate(-90 74 74)"><circle cx="74" cy="74" r="58" opacity=".18"/><circle cx="74" cy="74" r="58" stroke-linecap="round" stroke-dasharray="${c * u} ${c}"/></g><text x="74" y="83" text-anchor="middle" font-size="27" font-weight="700" fill="var(--ink)">${Math.round(e.uso)}%</text></svg>`; };
+
+/* ---------- Inicio ---------- */
+function pintarInicio() {
+  const e = estadoMes(mesSel), dup = data.compras.filter(c => c.alerta).length;
+  let hero;
+  if (!e.B) {
+    const s = sugerido();
+    hero = `<div class="card hero"><p class="mut sm">Gastado</p><p class="n num">${clp(e.gastado)}</p><p class="mut sm">${plural(e.items.length, 'movimiento')}${e.actual ? ` · a este ritmo cierras en ${clp(e.proy)}` : ''}</p>
+      <button class="btn" data-accion="editarTotal">Definir presupuesto del mes</button>${s ? `<p class="mut xs" style="text-align:center;margin-top:8px">Tu promedio reciente es ${clp(s)} al mes</p>` : ''}</div>`;
+  } else {
+    const pasado = e.gastado > e.B, txt = e.nivel === 2 ? 'Te pasaste' : e.nivel === 1 ? (e.uso >= pres.umbral ? 'Queda poco' : 'Vas muy rápido') : e.actual ? 'Vas bien' : 'Cerraste bien';
+    hero = `<div class="card hero con">${anillo(e)}<div class="fila entre"><p class="mut sm">${pasado ? 'Sobre el presupuesto' : e.actual ? 'Te queda' : 'Te sobró'}</p><span class="pill n${e.nivel}">${txt}</span></div>
+      <p class="n num">${clp(Math.abs(e.B - e.gastado))}</p>
+      <div class="barra"><i class="a${e.nivel}" style="width:${Math.max(0, Math.min(100, e.uso))}%"></i>${e.actual ? `<u style="left:${e.d / e.D * 100}%" title="Hoy"></u>` : ''}</div>
+      <p class="mut sm num">${clp(e.gastado)} de ${clp(e.B)} · ${Math.round(e.uso)}%${e.actual ? ` · día ${e.d} de ${e.D}` : ''}</p>
+      ${e.actual ? `<div class="duo"><div><b>${clp(e.diario)}</b><span class="mut xs">puedes gastar por día</span></div><div><b class="${e.proy > e.B ? 'sube' : ''}">${clp(e.proy)}</b><span class="mut xs">cierre estimado</span></div></div>` : ''}</div>`;
+  }
+  const avisos = [];
+  if (e.actual && e.nivel >= 0) {
+    if (e.nivel === 1 && e.proy > e.B) avisos.push([1, 'A este ritmo te pasas', `Cerrarías ${clp(e.proy - e.B)} sobre el presupuesto.`, 'data-ir="pres"']);
+    if (e.pend.length) avisos.push([0, `Faltan ${clp(e.porPagar)} en pagos fijos`, esc(e.pend.slice(0, 3).map(r => r.nombre).join(', ')) + (e.pend.length > 3 ? '…' : ''), 'data-ir="analisis"']);
+  }
+  const cats = porCategoria(e.items);
+  cats.filter(([c, v]) => nivelCat(v, pres.cats[c]) > 0).slice(0, 3).forEach(([c, v]) => { const n = nivelCat(v, pres.cats[c]);
+    avisos.push([n, n === 2 ? `${esc(c)}: límite superado` : `${esc(c)}: queda poco`, `${clp(v)} de ${clp(pres.cats[c])}`, `data-cat="${esc(c)}"`]); });
+  if (dup) avisos.push([1, plural(dup, 'posible duplicado', 'posibles duplicados'), 'Toca para revisarlos', 'data-accion="dups"']);
+  $('v-inicio').innerHTML = `<div class="top"><h1>Inicio</h1><div class="fila" style="gap:0"><button class="ico" id="sync" data-accion="sync" aria-label="Leer correos ahora"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg></button>
+    <button class="ico" data-accion="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>${navMes()}
+    ${cfg.url ? '' : '<button class="aviso n1" data-accion="ajustes"><span><b>Falta conectar tu planilla</b>Agrega la URL y el token en Ajustes</span></button>'}
+    ${hero}${avisos.map(([n, t, s, a]) => `<button class="aviso n${n}" ${a}><span><b>${t}</b>${s}</span></button>`).join('')}
+    <div class="card"><h2>Cómo va el mes</h2>${e.items.length ? graficoAcum(e) : '<p class="vacio">Sin movimientos este mes</p>'}</div>
+    ${cats.length ? `<div class="card"><h2>En qué gastas</h2>${cats.slice(0, 6).map(([c, v]) => filaCat(c, v, e.gastado)).join('')}${cats.length > 6 ? '<button class="link" data-ir="analisis">Ver todas</button>' : ''}</div>
+    <div class="card"><div class="enc"><h2>Últimos movimientos</h2><button class="link" data-ir="movs">Ver todos</button></div>${[...e.items].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5).map(c => filaMov(c, true)).join('')}</div>` : ''}`;
+  pintarSync();
 }
 
-
-/* ---------- Tema ---------- */
-const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
-function aplicarTema() {
-  const t = store.get('tema', 'sistema');
-  const dark = t === 'oscuro' || (t === 'sistema' && mqDark.matches);
-  document.documentElement.classList.toggle('ion-palette-dark', dark);
-  document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#f2f2f7';
+/* ---------- Movimientos ---------- */
+function pintarMovs() {
+  const q = $('buscar').value.trim().toLowerCase();
+  const usadas = [...new Set(data.compras.map(c => c.categoria))].sort();
+  const ops = [['', 'Todos'], ...(data.compras.some(c => c.alerta) ? [['!dup', '⚠️ Duplicados']] : []), ...(data.compras.some(c => c.monto < 0) ? [['!dev', '↩️ Devoluciones']] : []), ...usadas.map(c => [c, emo(c) + ' ' + c])];
+  if (!ops.some(o => o[0] === filtro)) filtro = '';
+  $('filtros').innerHTML = ops.map(([v, t]) => `<button class="chip" data-filtro="${esc(v)}" aria-pressed="${v === filtro}">${esc(t)}</button>`).join('');
+  const l = data.compras.filter(c => (!q || (c.comercio + ' ' + (c.nota || '')).toLowerCase().includes(q)) && (!filtro || (filtro === '!dup' ? c.alerta : filtro === '!dev' ? c.monto < 0 : c.categoria === filtro)))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const g = {}; l.slice(0, 400).forEach(c => (g[c.fecha.slice(0, 10)] ||= []).push(c));
+  $('movs').innerHTML = Object.entries(g).map(([d, it]) => `<div class="dia"><span>${new Date(d + 'T12:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', ...(d.slice(0, 4) === claveMes(0).slice(0, 4) ? {} : { year: 'numeric' }) })}</span><span class="num">${clp(suma(it, c => c.monto))}</span></div><div class="lista">${it.map(c => filaMov(c)).join('')}</div>`).join('')
+    + (l.length > 400 ? '<p class="vacio">Mostrando los 400 más recientes. Usa el buscador para ver otros.</p>' : '') || '<p class="vacio">No hay movimientos con ese filtro</p>';
 }
-mqDark.addEventListener?.('change', aplicarTema);
-aplicarTema();
+
+/* ---------- Presupuesto ---------- */
+function pintarPres() {
+  const e = estadoMes(mesSel), gast = Object.fromEntries(porCategoria(e.items)), con = Object.keys(pres.cats).filter(c => pres.cats[c]), asig = suma(con, c => pres.cats[c]);
+  const sin = [...new Set([...data.categorias, ...Object.keys(gast)])].filter(c => !pres.cats[c]).sort((a, b) => (gast[b] || 0) - (gast[a] || 0));
+  $('v-pres').innerHTML = `<div class="top"><h1>Presupuesto</h1></div>${navMes()}
+    <button class="card" style="width:100%;display:block" data-accion="editarTotal"><span class="fila entre"><span class="mut sm">Total del mes</span><span class="link">${pres.total ? 'Cambiar' : 'Definir'}</span></span>
+      <b class="num" style="font-size:30px">${pres.total ? clp(pres.total) : 'Sin definir'}</b>
+      ${pres.total ? `<span class="barra" style="display:block"><i class="a${e.nivel}" style="width:${Math.max(0, Math.min(100, e.uso))}%"></i></span><span class="mut sm">Gastado ${clp(e.gastado)} · ${Math.round(e.uso)}%</span>` : ''}</button>
+    ${pres.total && asig ? `<p class="mut sm" style="margin:0 4px 14px">${asig > pres.total ? `<span class="sube">Tus límites por categoría suman ${clp(asig)}, más que el total.</span>` : `Repartido en categorías: ${clp(asig)}. Libre: ${clp(pres.total - asig)}.`}</p>` : ''}
+    <div class="card"><h2>Límites por categoría</h2>${con.length ? con.sort((a, b) => (gast[b] || 0) / pres.cats[b] - (gast[a] || 0) / pres.cats[a]).map(c => filaCat(c, gast[c] || 0, e.gastado).replace('data-cat', 'data-prescat')).join('') : `<p class="mut sm">Ponle un límite a lo que más se te escapa. La app te avisa al llegar al ${pres.umbral}%.</p>`}
+      ${data.compras.length ? `<button class="btn sec" data-accion="sugerir">${con.length ? 'Completar con mis promedios' : 'Sugerir límites con mis promedios'}</button>` : ''}</div>
+    ${sin.length ? `<div class="card"><h2>Sin límite</h2>${sin.map(c => `<button class="it" data-prescat="${esc(c)}"><span class="em">${emo(c)}</span><span class="t"><b>${esc(c)}</b><span>${clp(gast[c] || 0)} este mes</span></span><span class="link">Agregar</span></button>`).join('')}</div>` : ''}
+    <div class="card"><h2>Avisarme al llegar al</h2><div class="chips wrap">${[70, 80, 90].map(u => `<button class="chip" data-umbral="${u}" aria-pressed="${pres.umbral === u}">${u}%</button>`).join('')}</div></div>`;
+}
+function abrirPres(cat) {
+  const act = cat ? pres.cats[cat] || 0 : pres.total, s = sugerido(cat);
+  $('dPres').innerHTML = `<div class="dh"><h2>${cat ? emo(cat) + ' ' + esc(cat) : 'Presupuesto del mes'}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">
+    <label class="campo monto"><span>${cat ? 'Límite mensual' : 'Cuánto quieres gastar como máximo'}</span><input id="pMonto" inputmode="numeric" data-pesos placeholder="$0" value="${act ? clp(act) : ''}"></label>
+    ${s ? `<p class="mut sm" style="margin:0 4px">Tu promedio reciente: ${clp(s)}</p><div class="chips wrap">${[[s, 'Igual'], [s * .9, '10% menos'], [s * .8, '20% menos']].map(([v, t]) => `<button class="chip" data-poner="${Math.round(v / 1e3) * 1e3}">${t}</button>`).join('')}</div>` : ''}
+    <button class="btn" data-accion="guardarPres" data-c="${esc(cat || '')}">Guardar</button>${act ? `<button class="btn sec" data-accion="quitarPres" data-c="${esc(cat || '')}">Quitar ${cat ? 'límite' : 'presupuesto'}</button>` : ''}</div>`;
+  $('dPres').showModal();
+}
+function guardarPres(cat, v) {
+  if (cat) { if (v) pres.cats[cat] = v; else delete pres.cats[cat]; } else pres.total = v;
+  store.set('pres', pres); $('dPres').close(); render();
+}
 
 /* ---------- Análisis ---------- */
-const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-const DIAS_L = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-const k = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
-
-function barras(el, vals, labels, title) {
-  const max = Math.max(...vals, 1), iMax = vals.indexOf(Math.max(...vals));
-  el.innerHTML = vals.map((v, i) => `<div class="b" title="${title(i)}: ${clp(v)}">
-      <div class="f ${i === iMax && v > 0 ? 'max' : ''}" style="height:${v / max * 100}%"></div>
-      <div class="l">${labels[i]}</div></div>`).join('');
-}
-
-function renderAnalisis() {
-  const off = mesSel, mes = monthOf(off), prev = monthOf(off + 1);
-  const ag = agregados();
-  // mes a mes
-  const rango = rangoSel;
-  const meses = serieMeses(rango, rango ? Math.max(0, off - Math.floor(rango / 2)) : 0);
-  const valsMes = meses.map(k => ag[k]?.total || 0);
-  const cerrados = valsMes.filter((v, i) => meses[i] !== monthOf(0) && v > 0);   // meses sin datos no cuentan
-  const avgMes = cerrados.length ? cerrados.reduce((a, b) => a + b, 0) / cerrados.length : 0;
-  lineChart($('lcMes'), $('tipMes'), meses, valsMes, { sel: mes, avg: avgMes, onPick: k => setMes(offDe(k)) });
-  // categorías mes a mes (12 meses hasta el mes elegido)
-  const m12 = serieMeses(12, off);
-  const cats = [...new Set(m12.flatMap(k => Object.keys(ag[k]?.cats || {})))];
-  const filas = cats.map(cat => {
-    const serie = m12.map(k => ag[k]?.cats[cat] || 0);
-    const actual = serie[serie.length - 1];
-    const previos = serie.slice(0, -1).filter(v => v > 0);   // solo meses en que hubo gasto en la categoría
-    const prom = previos.length ? previos.reduce((a, b) => a + b, 0) / previos.length : 0;
-    return { cat, serie, actual, prom, d: prom ? (actual / prom - 1) * 100 : null };
-  }).sort((a, b) => b.actual - a.actual || b.prom - a.prom);
-  $('catTrend').innerHTML = filas.map(f => `<ion-item button detail data-cat="${f.cat}" class="catrow">
-      <ion-label><h2>${f.cat}</h2><p class="meta">${clp(f.actual)} este mes${f.d === null ? '' : ` · <span class="${f.d > 0 ? 'up' : 'down'}">${f.d > 0 ? '▲' : '▼'} ${Math.abs(f.d).toFixed(0)}%</span> vs prom. ${clp(f.prom)}`}</p></ion-label>
-      ${sparkline(f.serie)}</ion-item>`).join('') || '<ion-item><ion-label class="muted">Sin datos</ion-label></ion-item>';
-  $('catTrend').querySelectorAll('[data-cat]').forEach(el => el.addEventListener('click', () => abrirCat(el.dataset.cat)));
-
-  const items = data.compras.filter(c => c.fecha.startsWith(mes));
-  const total = items.reduce((s, c) => s + c.monto, 0);
-  const totalPrev = data.compras.filter(c => c.fecha.startsWith(prev)).reduce((s, c) => s + c.monto, 0);
-  const [y, m] = mes.split('-').map(Number);
-  const diasMes = new Date(y, m, 0).getDate();
-  const hoy = new Date(), esActual = off === 0;
-  const diasTranscurridos = esActual ? hoy.getDate() : diasMes;
-
-  // por día del mes
-  const porDia = Array(diasMes).fill(0);
-  items.forEach(c => porDia[+c.fecha.slice(8, 10) - 1] += c.monto);
-  barras($('chDias'), porDia, porDia.map((_, i) => (i + 1) % 5 === 0 || i === 0 ? i + 1 : ''), i => `${i + 1}/${m}`);
-
-  // por día de la semana
-  const porSem = Array(7).fill(0);
-  items.forEach(c => porSem[(new Date(c.fecha).getDay() + 6) % 7] += c.monto);
-  barras($('chSemana'), porSem, DIAS, i => DIAS_L[i]);
-
-  // top comercios
-  const porCom = {};
-  items.forEach(c => { const n = limpio(c.comercio).toUpperCase(); (porCom[n] ||= { t: 0, n: 0 }); porCom[n].t += c.monto; porCom[n].n++; });
-  const top = Object.entries(porCom).sort((a, b) => b[1].t - a[1].t);
-  $('topCom').innerHTML = top.slice(0, 5).map(([n, v]) => `<ion-item><ion-label><h2>${n}</h2><p>${v.n} compra${v.n > 1 ? 's' : ''}</p></ion-label>
-      <ion-note slot="end" class="monto">${clp(v.t)}</ion-note></ion-item>`).join('') ||
-    '<ion-item><ion-label class="muted">Sin compras</ion-label></ion-item>';
-
-  // top productos (boletas)
-  const porProd = {};
-  (data.items || []).filter(it => it.fecha.startsWith(mes)).forEach(it => {
-    (porProd[it.producto] ||= { t: 0, n: 0 }); porProd[it.producto].t += it.precio; porProd[it.producto].n += it.cantidad || 1; });
-  $('topProd').innerHTML = Object.entries(porProd).filter(([, v]) => v.t > 0).sort((a, b) => b[1].t - a[1].t).slice(0, 10)
-    .map(([n, v]) => `<ion-item><ion-label><h2>${n}</h2><p>${v.n} unidad${v.n > 1 ? 'es' : ''}</p></ion-label>
-      <ion-note slot="end" class="monto">${clp(v.t)}</ion-note></ion-item>`).join('') ||
-    '<ion-item><ion-label class="muted ion-text-wrap">Sube una boleta con el Atajo para ver productos</ion-label></ion-item>';
-
-  // highlights
-  const iDia = porDia.indexOf(Math.max(...porDia));
-  const mayor = items.reduce((a, c) => !a || c.monto > a.monto ? c : a, null);
-  const frec = Object.entries(porCom).sort((a, b) => b[1].n - a[1].n)[0];
-  const iSem = porSem.indexOf(Math.max(...porSem));
-  const delta = totalPrev ? (total / (esActual ? totalPrev * diasTranscurridos / new Date(y, m - 1, 0).getDate() : totalPrev) - 1) * 100 : null;
-  const proy = esActual ? total / Math.max(diasTranscurridos, 1) * diasMes : null;
-  const cards = [
-    ['Promedio diario', clp(total / Math.max(diasTranscurridos, 1)), `${items.length} compras en ${diasTranscurridos} días`],
-    esActual ? ['Proyección del mes', clp(proy), 'al ritmo actual'] : ['Total del mes', clp(total), `${items.length} compras`],
-    ['Día que más gastaste', items.length ? `${iDia + 1}/${m}` : '—', items.length ? clp(porDia[iDia]) : ''],
-    ['Compra más grande', mayor ? clp(mayor.monto) : '—', mayor ? limpio(mayor.comercio) : ''],
-    ['Comercio más frecuente', frec ? `${frec[1].n} veces` : '—', frec ? frec[0] : ''],
-    ['Día de la semana', items.length ? DIAS_L[iSem] : '—', items.length ? 'el que más gastas' : ''],
-  ];
-  if (delta !== null) cards.splice(1, 0, ['Vs mes anterior', `<span class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(0)}%</span>`, esActual ? 'al mismo día' : 'total del mes']);
-  $('hl').innerHTML = cards.map(([kk, v, sub]) => `<div class="card"><div class="k">${kk}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
-}
-
-/* ---------- Exportar ---------- */
-async function exportarProductos() {
-  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const csv = '\ufeff' + ['fecha;comercio;producto;cantidad;precio']
-    .concat((data.items || []).map(it => [it.fecha.slice(0, 10), limpio(it.comercio), it.producto, it.cantidad, it.precio].map(esc).join(';'))).join('\n');
-  await compartirCsv(csv, 'productos.csv');
-}
-
-async function compartirCsv(csv, name) {
-  const file = new File([csv], name, { type: 'text/csv' });
-  if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(file); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-async function exportar(soloMes) {
-  const mes = monthOf(mesSel);
-  const rows = data.compras.filter(c => !soloMes || c.fecha.startsWith(mes));
-  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const csv = '\ufeff' + ['fecha;hora;comercio;monto;categoria;origen;nota;alerta']
-    .concat(rows.map(c => [c.fecha.slice(0, 10), c.fecha.slice(11, 16), limpio(c.comercio), c.monto,
-                           c.categoria, c.origen, c.nota, c.alerta].map(esc).join(';'))).join('\n');
-  await compartirCsv(csv, `compras_${soloMes ? mes : 'todo'}.csv`);
+function pintarAnalisis() {
+  const e = estadoMes(mesSel), items = e.items, gastos = items.filter(c => c.monto > 0), kp = claveMes(mesSel + 1);
+  const antes = suma(delMes(kp).filter(c => !e.actual || +c.fecha.slice(8, 10) <= e.d), c => c.monto), delta = antes > 0 ? (e.gastado / antes - 1) * 100 : null;
+  const n = Math.min(rango || 999, maxOff() + 1), fin = Math.max(0, Math.min(mesSel, maxOff() + 1 - n)), meses = Array.from({ length: n }, (_, i) => claveMes(fin + n - 1 - i));
+  const tot = {}; data.compras.forEach(c => { const m = c.fecha.slice(0, 7); tot[m] = (tot[m] || 0) + c.monto; });
+  const sem = Array(7).fill(0); gastos.forEach(c => sem[(new Date(c.fecha).getDay() + 6) % 7] += c.monto);
+  const com = porComercio(items), mayor = gastos.reduce((a, c) => !a || c.monto > a.monto ? c : a, null), rec = recurrentes(), devuelto = -suma(items.filter(c => c.monto < 0), c => c.monto);
+  const cats = porCategoria(items).map(([c, v]) => { const p = [1, 2, 3].map(o => delMes(claveMes(mesSel + o))).filter(l => l.length).map(l => suma(l.filter(x => x.categoria === c), x => x.monto)); return [c, v, p.length ? suma(p) / p.length : 0]; });
+  const prod = {}; (data.items || []).filter(i => i.fecha.startsWith(e.k)).forEach(i => { const o = prod[i.producto] ||= { t: 0, n: 0 }; o.t += i.precio; o.n += i.cantidad || 1; });
+  const prods = Object.entries(prod).filter(([, o]) => o.t > 0).sort((a, b) => b[1].t - a[1].t).slice(0, 8);
+  const flecha = d => Math.abs(d) < 1 ? '<span class="mut">igual</span>' : `<span class="${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span>`;
+  const kpi = (t, v, s) => `<div class="kpi"><span>${t}</span><b>${v}</b><span>${s}</span></div>`;
+  $('v-analisis').innerHTML = `<div class="top"><h1>Análisis</h1></div>${navMes()}
+    <div class="kpis">${kpi('Gastado', clp(e.gastado), plural(items.length, 'movimiento'))}${kpi('Vs mes anterior', delta === null ? '—' : flecha(delta), e.actual ? 'a la misma fecha' : 'mes completo')}
+      ${kpi('Promedio por día', clp(e.gastado / e.d), plural(e.d, 'día'))}${kpi('Compra más grande', mayor ? clp(mayor.monto) : '—', mayor ? esc(limpio(mayor.comercio)) : 'sin compras')}
+      ${devuelto ? kpi('Te devolvieron', clp(devuelto), 'ya restado del total') : ''}${devuelto && gastos.length ? kpi('Más frecuente', esc([...com].sort((a, b) => b[1].n - a[1].n)[0]?.[0] || '—'), 'comercio') : ''}</div>
+    <div class="card"><div class="enc"><h2>Mes a mes</h2><span class="fila" style="gap:4px">${[[6, '6 m'], [12, '12 m'], [0, 'Todo']].map(([r, t]) => `<button class="chip" style="padding:6px 11px;min-height:36px;${rango === r ? '' : 'background:var(--soft)'}" data-rango="${r}" aria-pressed="${rango === r}">${t}</button>`).join('')}</span></div>
+      ${barras(meses.map(m => tot[m] || 0), meses.map(m => MES[+m.slice(5) - 1]), { linea: pres.total, sel: meses.indexOf(e.k), nivel: v => pres.total && v > pres.total ? 2 : 0, accion: 'mesoff' }).replace(/data-mesoff="(\d+)"/g, (_, i) => `data-mesoff="${offDe(meses[i])}"`)}
+      <p class="mut xs" style="margin-top:8px">Toca un mes para verlo.${pres.total ? ' La línea es tu presupuesto.' : ''}</p></div>
+    <div class="card"><h2>Categorías frente a tu promedio</h2>${cats.map(([c, v, p]) => `<button class="it" data-cat="${esc(c)}"><span class="em">${emo(c)}</span><span class="t"><b>${esc(c)}</b><span>${p > 0 ? `promedio ${clp(p)}` : 'sin historial'}</span></span><span class="num" style="text-align:right">${clp(v)}<br><span class="xs">${p > 0 ? flecha((v / p - 1) * 100) : ''}</span></span></button>`).join('') || '<p class="vacio">Sin datos este mes</p>'}</div>
+    ${rec.length ? `<div class="card"><h2>Pagos que se repiten</h2><p class="mut sm" style="margin:-6px 0 6px">Suman cerca de ${clp(suma(rec, r => r.monto))} al mes</p>${rec.map(r => `<div class="it"><span class="em">${emo(r.cat)}</span><span class="t"><b>${esc(r.nombre)}</b><span>${r.pagado ? 'Pagado este mes' : `Suele llegar el día ${r.dia}`}</span></span><span class="num">${clp(r.monto)}</span></div>`).join('')}</div>` : ''}
+    <div class="card"><h2>Día de la semana</h2>${barras(sem, DIAS.map(d => d.slice(0, 3)))}${gastos.length ? `<p class="mut sm" style="margin-top:8px">El ${DIAS[sem.indexOf(Math.max(...sem))]} es cuando más gastas.</p>` : ''}</div>
+    <div class="card"><h2>Comercios donde más gastas</h2>${com.slice(0, 6).map(([c, o]) => `<div class="it"><span class="t"><b>${esc(c)}</b><span>${plural(o.n, 'movimiento')}</span></span><span class="num">${clp(o.t)}</span></div>`).join('') || '<p class="vacio">Sin compras</p>'}</div>
+    ${prods.length ? `<div class="card"><h2>Productos de tus boletas</h2>${prods.map(([p, o]) => `<div class="it"><span class="t"><b>${esc(p)}</b><span>${plural(o.n, 'unidad', 'unidades')}</span></span><span class="num">${clp(o.t)}</span></div>`).join('')}</div>` : ''}`;
 }
 
 /* ---------- Detalle de categoría ---------- */
-function abrirCat(cat) { catSel = cat; renderCat(); $('catModal').present(); }
-function renderCat() {
-  const cat = catSel, mes = monthOf(mesSel), ag = agregados();
-  pintarNav();
-  $('catTitle').textContent = cat;
-  const meses = serieMeses(12, Math.max(0, mesSel - 5));
-  const vals = meses.map(k => ag[k]?.cats[cat] || 0);
-  const hist = Object.keys(ag).filter(k => k !== monthOf(0)).map(k => ag[k].cats[cat] || 0).filter(v => v > 0);
-  const prom = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : 0;
-  const items = data.compras.filter(c => c.categoria === cat && c.fecha.startsWith(mes)).sort((a, b) => b.fecha.localeCompare(a.fecha));
-  const total = items.reduce((s, c) => s + c.monto, 0);
-  const totMes = ag[mes]?.total || 0;
-  const d = prom ? (total / prom - 1) * 100 : null;
-  $('catTotal').textContent = clp(total);
-  $('catSub').innerHTML = `${items.length} compra${items.length === 1 ? '' : 's'} · ${totMes ? Math.round(total / totMes * 100) : 0}% del mes` +
-    (d === null ? '' : ` · <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span> vs promedio`);
-  lineChart($('lcCat'), $('tipCat'), meses, vals, { sel: mes, avg: prom, onPick: k => setMes(offDe(k)) });
-  const porCom = {};
-  items.forEach(c => { const n = limpio(c.comercio).toUpperCase(); (porCom[n] ||= { t: 0, n: 0 }); porCom[n].t += c.monto; porCom[n].n++; });
-  $('catCom').innerHTML = Object.entries(porCom).sort((a, b) => b[1].t - a[1].t).slice(0, 8).map(([n, v]) => `<ion-item><ion-label><h2>${n}</h2>
-      <p>${v.n} compra${v.n > 1 ? 's' : ''} · ${Math.round(v.t / total * 100)}%</p></ion-label><ion-note slot="end" class="monto">${clp(v.t)}</ion-note></ion-item>`).join('') ||
-    '<ion-item><ion-label class="muted">Sin compras este mes</ion-label></ion-item>';
-  $('catCompras').innerHTML = items.map(c => `<ion-item button data-id="${c.id}"><ion-label><h2>${limpio(c.comercio)}</h2>
-      <p>${new Date(c.fecha).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' })} · ${c.fecha.slice(11, 16)}</p></ion-label>
-      <ion-note slot="end" class="monto">${clp(c.monto)}</ion-note></ion-item>`).join('') || '<ion-item><ion-label class="muted">—</ion-label></ion-item>';
-  $('catCompras').querySelectorAll('[data-id]').forEach(el => el.addEventListener('click', () => openEdit(data.compras.find(c => c.id === el.dataset.id))));
+function pintarCat() {
+  const k = claveMes(mesSel), it = delMes(k).filter(c => c.categoria === catSel).sort((a, b) => b.fecha.localeCompare(a.fecha)), v = suma(it, c => c.monto), b = pres.cats[catSel];
+  const n = Math.min(6, maxOff() + 1), fin = Math.max(0, Math.min(mesSel, maxOff() + 1 - n)), ms = Array.from({ length: n }, (_, i) => claveMes(fin + n - 1 - i));
+  $('dCat').innerHTML = `<div class="dh"><h2>${emo(catSel)} ${esc(catSel)}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">${navMes()}
+    <div class="card hero"><p class="n num">${clp(v)}</p><p class="mut sm">${plural(it.length, 'movimiento')}${b ? ` · límite ${clp(b)}` : ''}</p>${b ? `<div class="barra"><i class="a${nivelCat(v, b)}" style="width:${Math.max(0, Math.min(100, v / b * 100))}%"></i></div>` : ''}
+      <button class="link" data-prescat="${esc(catSel)}">${b ? 'Cambiar límite' : 'Poner un límite mensual'}</button></div>
+    <div class="card"><h2>Últimos meses</h2>${barras(ms.map(m => suma(delMes(m).filter(c => c.categoria === catSel), c => c.monto)), ms.map(m => MES[+m.slice(5) - 1]), { linea: b || 0, sel: ms.indexOf(k), nivel: x => nivelCat(x, b) })}</div>
+    <div class="card"><h2>Movimientos</h2>${it.map(c => filaMov(c, true)).join('') || '<p class="vacio">Nada este mes</p>'}</div></div>`;
+}
+function abrirCat(c) { catSel = c; pintarCat(); if (!$('dCat').open) $('dCat').showModal(); }
+
+/* ---------- Agregar y editar ---------- */
+const ahora = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+function abrirEdit(c) {
+  editando = c || null;
+  form = c ? { dev: c.monto < 0, cat: c.categoria } : { dev: false, cat: '' };
+  const its = c ? (data.items || []).filter(i => i.compraId === c.id) : [];
+  $('dEdit').innerHTML = `<div class="dh"><h2>${c ? 'Editar movimiento' : 'Nuevo movimiento'}</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">
+    ${DEVOLUCIONES || form.dev ? '<div class="seg"><button data-dev="0">Gasto</button><button data-dev="1">Me devolvieron</button></div>' : ''}
+    ${c && c.alerta ? '<div class="aviso n1"><span><b>Puede estar repetido</b>Quizás lo anotaste a mano y también llegó por correo.<br><button class="link" style="color:inherit;text-decoration:underline" data-accion="noDup">No es duplicado</button></span></div>' : ''}
+    <label class="campo monto"><span>Monto</span><input id="fMonto" inputmode="numeric" data-pesos placeholder="$0" value="${c ? clp(Math.abs(c.monto)) : ''}"></label>
+    <label class="campo"><span id="lCom"></span><input id="fCom" autocomplete="off" value="${c ? esc(c.comercio) : ''}"></label>
+    <p class="mut sm" id="lCat" style="margin:4px 4px 0"></p><div class="chips wrap" id="fCats"></div>
+    <label class="campo"><span>Fecha y hora</span><input id="fFecha" type="datetime-local" value="${c ? c.fecha : ahora()}"></label>
+    <label class="campo"><span>Nota</span><input id="fNota" placeholder="Opcional" value="${c ? esc(c.nota || '') : ''}"></label>
+    ${its.length ? `<div class="card"><h2>Detalle de la boleta</h2>${its.map(i => `<div class="it"><span class="t"><b>${esc(i.producto)}</b>${i.cantidad > 1 ? `<span>× ${i.cantidad}</span>` : ''}</span><span class="num">${clp(i.precio)}</span></div>`).join('')}</div>` : ''}
+    <button class="btn" data-accion="guardar">Guardar</button>${c ? '<button class="btn del" data-accion="borrar">Eliminar</button>' : ''}</div>`;
+  pintarForm(); $('dEdit').showModal();
+  if (!c) $('fMonto').focus();
+}
+function pintarForm() {
+  $('dEdit').querySelectorAll('[data-dev]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dev === '1') === form.dev));
+  $('lCom').textContent = form.dev ? 'Quién te devolvió' : 'Comercio';
+  $('lCat').textContent = form.dev ? '¿De qué gasto era? Se resta de esa categoría' : 'Categoría';
+  const cs = [...new Set([...data.categorias, ...(form.cat ? [form.cat] : [])])];
+  $('fCats').innerHTML = (editando || form.dev ? '' : `<button class="chip" data-fcat="" aria-pressed="${!form.cat}">✨ Automática</button>`) + cs.map(c => `<button class="chip" data-fcat="${esc(c)}" aria-pressed="${c === form.cat}">${emo(c)} ${esc(c)}</button>`).join('');
+}
+const pesos = s => Number(String(s).replace(/\D/g, ''));
+/** Muestra el cambio al tiro; si el servidor falla, lo deshace y avisa. */
+async function enviar(body, optimista) {
+  const copia = data.compras; data.compras = optimista(copia.map(c => ({ ...c }))); render();
+  try { const r = await post(body); cargar(false); return r; }
+  catch (e) { data.compras = copia; render(); toast('No se guardó. ' + (/load failed|failed to fetch/i.test(e.message) ? 'Revisa tu conexión.' : e.message)); return null; }
+}
+async function guardar() {
+  const m = pesos($('fMonto').value); let com = $('fCom').value.trim(); const ed = editando;
+  if (!m) return toastD('Falta el monto'); if (!com) return toastD(form.dev ? 'Falta quién te devolvió' : 'Falta el comercio');
+  if (!$('fFecha').value) return toastD('Falta la fecha'); if (form.dev && !form.cat) return toastD('Elige de qué categoría era el gasto');
+  if (!cfg.url) return toastD('Primero conecta tu planilla en Ajustes');
+  // Con el prefijo, la app no aprende que las transferencias a esa persona son de esta categoría.
+  if (form.dev && !/^devoluci[oó]n/i.test(com)) com = 'Devolución de ' + com;
+  const compra = { id: ed?.id, monto: form.dev ? -m : m, comercio: com, categoria: form.cat, fecha: $('fFecha').value, nota: $('fNota').value.trim() };
+  $('dEdit').close();
+  const r = await enviar({ action: ed ? 'update' : 'add', compra }, l => ed ? l.map(c => c.id === ed.id ? { ...c, ...compra } : c) : [{ ...compra, id: 'tmp', categoria: compra.categoria || 'Otros', origen: 'manual', alerta: '' }, ...l]);
+  if (!r) return;
+  if (r.alerta) toast('Guardado, pero parece repetido. Quedó marcado para revisar.');
+  else if (r.aplicadas) toast(`Categoría aplicada también a ${plural(r.aplicadas, 'compra')} de ${r.comercio}`);
+  else toast(form.dev ? `Listo, se restaron ${clp(m)}` : !ed && r.categoria && !compra.categoria ? `Guardado en ${r.categoria}` : 'Guardado');
+}
+/** Aviso dentro de la hoja abierta (el toast queda detrás de los diálogos). */
+function toastD(m) { const b = $('dEdit').querySelector('[data-accion=guardar]'); b.textContent = m; setTimeout(() => { b.textContent = 'Guardar'; }, 1800); }
+
+/* ---------- Ajustes y exportar ---------- */
+function abrirAjustes() {
+  const t = store.get('tema', 'sistema');
+  $('dAjustes').innerHTML = `<div class="dh"><h2>Ajustes</h2><button class="ico" data-accion="cerrar" aria-label="Cerrar">${X}</button></div><div class="db">
+    <div class="card"><h2>Apariencia</h2><div class="chips wrap">${[['sistema', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([v, n]) => `<button class="chip" data-tema="${v}" aria-pressed="${v === t}">${n}</button>`).join('')}</div></div>
+    <div class="card"><h2>Exportar a Excel (CSV)</h2><button class="btn sec" data-exp="mes">${nomMes(claveMes(mesSel))}</button><button class="btn sec" data-exp="todo">Todo el historial</button><button class="btn sec" data-exp="prod">Productos de boletas</button></div>
+    <h2 style="font-size:17px;margin:18px 4px 8px">Conexión con tu planilla</h2>
+    <label class="campo"><span>URL del servidor</span><input id="cUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/…/exec" autocapitalize="off" autocorrect="off"></label>
+    <label class="campo"><span>Token</span><input id="cTok" type="password" value="${esc(cfg.token)}" autocomplete="off"></label>
+    <button class="btn" data-accion="guardarCfg">Guardar conexión</button></div>`;
+  $('dAjustes').showModal();
+}
+async function exportar(q) {
+  const ce = v => { v = String(v ?? ''); return `"${(/^[=+\-@]/.test(v) && isNaN(v) ? "'" + v : v).replace(/"/g, '""')}"`; }, k = claveMes(mesSel);
+  const filas = q === 'prod' ? [['fecha', 'comercio', 'producto', 'cantidad', 'precio'], ...(data.items || []).map(i => [i.fecha.slice(0, 10), limpio(i.comercio), i.producto, i.cantidad, i.precio])]
+    : [['fecha', 'hora', 'comercio', 'monto', 'categoria', 'origen', 'nota', 'alerta'], ...data.compras.filter(c => q === 'todo' || c.fecha.startsWith(k)).map(c => [c.fecha.slice(0, 10), c.fecha.slice(11, 16), limpio(c.comercio), c.monto, c.categoria, c.origen, c.nota, c.alerta])];
+  const f = new File(['\ufeff' + filas.map(r => r.map(ce).join(';')).join('\n')], q === 'prod' ? 'productos.csv' : `compras_${q === 'mes' ? k : 'todo'}.csv`, { type: 'text/csv' });
+  if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function tema() {
+  const t = store.get('tema', 'sistema'), o = t === 'oscuro' || (t === 'sistema' && mq.matches);
+  document.documentElement.classList.toggle('oscuro', o); document.querySelector('meta[name=theme-color]').content = o ? '#000000' : '#f2f2f7';
 }
 
-function render() { renderResumen(); renderCompras(); renderAnalisis(); if (catSel) renderCat(); }
-
-function openEdit(c) {
-  editing = c || null;
-  $('editTitle').textContent = c ? 'Editar compra' : 'Nueva compra';
-  $('delWrap').style.display = c ? '' : 'none';
-  $('alertWrap').style.display = c && c.alerta ? '' : 'none';
-  const its = c ? itemsDe(c.id) : [];
-  $('itemsWrap').style.display = its.length ? '' : 'none';
-  $('itemsList').innerHTML = its.map(it => `<ion-item><ion-label class="ion-text-wrap">${it.producto}${it.cantidad > 1 ? ` <span class="muted">×${it.cantidad}</span>` : ''}</ion-label>
-      <ion-note slot="end" class="monto">${clp(it.precio)}</ion-note></ion-item>`).join('');
-  $('fCat').innerHTML = (c ? '' : '<ion-select-option value="">Automática</ion-select-option>') +
-    data.categorias.map(x => `<ion-select-option value="${x}">${x}</ion-select-option>`).join('');
-  $('fMonto').value = c ? c.monto : '';
-  $('fComercio').value = c ? c.comercio : '';
-  $('fCat').value = c ? c.categoria : '';
-  $('fFecha').value = c ? c.fecha : new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-  $('fNota').value = c ? (c.nota || '') : '';
-  $('editModal').present();
+/* ---------- Navegación y eventos ---------- */
+const PINTAR = { inicio: pintarInicio, movs: pintarMovs, pres: pintarPres, analisis: pintarAnalisis };
+function render() {
+  mesSel = Math.min(mesSel, maxOff()); PINTAR[vista]();
+  document.querySelectorAll('.tabs [data-ir]').forEach(b => b.dataset.ir === vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if ($('dCat').open) pintarCat();
 }
-
-async function saveEdit() {
-  const compra = { id: editing?.id, monto: Number($('fMonto').value), comercio: $('fComercio').value,
-                   categoria: $('fCat').value, fecha: $('fFecha').value, nota: $('fNota').value };
-  if (!compra.monto || !compra.comercio) return toast('Falta monto o comercio');
-  $('editModal').dismiss();
-  const res = await post({ action: editing ? 'update' : 'add', compra });
-  if (res && res.alerta) toast('Guardada, pero parece repetida. Quedó marcada para revisar.');
-  if (res && res.aplicadas) toast(`Categoría aplicada también a ${res.aplicadas} compra${res.aplicadas > 1 ? 's' : ''} más de ${res.comercio}. Las nuevas entrarán así.`);
-  else if (editing && compra.categoria !== editing.categoria) toast(`Listo. Las próximas compras de ${limpio(compra.comercio)} entrarán como ${compra.categoria}.`);
-  load();
+function ir(v) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  document.querySelectorAll('.vista').forEach(s => { s.hidden = s.id !== 'v-' + v; }); vista = v; render(); scrollTo(0, 0);
 }
-
-window.addEventListener('DOMContentLoaded', () => {
-  $('cfgUrl').value = cfg.url; $('cfgToken').value = cfg.token;
-  $('saveCfg').onclick = () => { cfg = { url: $('cfgUrl').value.trim(), token: $('cfgToken').value.trim() }; store.set('cfg', cfg); toast('Guardado'); load(); };
-  $('syncBtn').onclick = () => { toast('Leyendo correos…'); load({ action: 'sync' }); };
-  $('addBtn').onclick = () => openEdit();
-  $('cancelEdit').onclick = () => $('editModal').dismiss();
-  $('saveEdit').onclick = saveEdit;
-  $('delBtn').onclick = async () => { $('editModal').dismiss(); await post({ action: 'delete', compra: { id: editing.id } }); load(); };
-  $('notDupBtn').onclick = async () => {
-    $('editModal').dismiss();
-    await post({ action: 'update', compra: { ...editing, alerta: '' } });
-    load();
-  };
-  $('dupBtn').onclick = () => {
-    onlyDups = true; renderCompras();
-    document.querySelector('ion-tabs').select('compras');
-    toast('Mostrando solo posibles duplicados. Busca o refresca para ver todo.');
-  };
-  $('buscar').addEventListener('ionFocus', () => { if (onlyDups) { onlyDups = false; renderCompras(); } });
-  document.querySelectorAll('.mPrev').forEach(b => b.addEventListener('click', () => setMes(mesSel + 1)));
-  document.querySelectorAll('.mNext').forEach(b => b.addEventListener('click', () => setMes(mesSel - 1)));
-  $('rango').addEventListener('ionChange', e => { rangoSel = +e.detail.value; renderAnalisis(); });
-  $('catClose').onclick = () => $('catModal').dismiss();
-  $('catModal').addEventListener('didDismiss', () => { catSel = null; });
-  $('expMes').onclick = () => exportar(true);
-  $('expTodo').onclick = () => exportar(false);
-  $('expProd').onclick = exportarProductos;
-  $('tema').value = store.get('tema', 'sistema');
-  $('tema').addEventListener('ionChange', e => { store.set('tema', e.detail.value); aplicarTema(); });
-  $('buscar').addEventListener('ionInput', renderCompras);
-  ['ref1', 'ref2'].forEach(id => $(id).addEventListener('ionRefresh', async e => { onlyDups = false; await load({ action: 'sync' }); e.target.complete(); }));
-  // Lee los correos cada vez que se abre la app o se vuelve a ella.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load({ action: 'sync' }); });
-  render(); load({ action: 'sync' });
-  // Ionic carga sus componentes de forma asíncrona: se vuelve a pintar cuando están listos.
-  Promise.all(['ion-app', 'ion-list', 'ion-segment'].map(t => customElements.whenDefined(t))).then(() => render());
+const ACC = {
+  nuevo: () => abrirEdit(), sync: () => cfg.url ? cargar() : abrirAjustes(), ajustes: abrirAjustes, editarTotal: () => abrirPres(''),
+  mesAntes: () => { mesSel++; render(); }, mesDespues: () => { mesSel = Math.max(0, mesSel - 1); render(); },
+  dups: () => { filtro = '!dup'; ir('movs'); }, cerrar: b => b.closest('dialog').close(), guardar,
+  guardarPres: b => guardarPres(b.dataset.c, pesos($('pMonto').value)), quitarPres: b => guardarPres(b.dataset.c, 0),
+  sugerir: () => { data.categorias.forEach(c => { const s = sugerido(c); if (!pres.cats[c] && s) pres.cats[c] = s; }); store.set('pres', pres); render(); toast('Límites puestos según tus promedios. Toca uno para ajustarlo.'); },
+  borrar: b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toca de nuevo para eliminar'; return; } const id = editando.id; $('dEdit').close(); enviar({ action: 'delete', compra: { id } }, l => l.filter(c => c.id !== id)).then(r => r && toast('Eliminado')); },
+  noDup: () => { const c = { ...editando, alerta: '' }; $('dEdit').close(); enviar({ action: 'update', compra: c }, l => l.map(x => x.id === c.id ? c : x)); },
+  guardarCfg: () => { cfg = { url: $('cUrl').value.trim(), token: $('cTok').value.trim() }; store.set('cfg', cfg); $('dAjustes').close(); render(); cargar(); }
+};
+document.addEventListener('click', ev => {
+  if (ev.target.tagName === 'DIALOG') return ev.target.close();
+  const b = ev.target.closest('[data-accion],[data-ir],[data-mov],[data-cat],[data-prescat],[data-filtro],[data-umbral],[data-rango],[data-mesoff],[data-poner],[data-dev],[data-fcat],[data-tema],[data-exp]');
+  if (!b) return; const d = b.dataset;
+  if (d.accion) ACC[d.accion](b);
+  else if (d.ir) ir(d.ir);
+  else if (d.mov) { const c = data.compras.find(x => x.id === d.mov); if (c && c.id !== 'tmp') abrirEdit(c); }
+  else if (d.cat) abrirCat(d.cat);
+  else if (d.prescat) abrirPres(d.prescat);
+  else if ('filtro' in d) { filtro = d.filtro; pintarMovs(); }
+  else if (d.umbral) { pres.umbral = +d.umbral; store.set('pres', pres); render(); }
+  else if (d.rango) { rango = +d.rango; render(); }
+  else if (d.mesoff) { mesSel = +d.mesoff; render(); }
+  else if (d.poner) $('pMonto').value = clp(+d.poner);
+  else if (d.dev) { form.dev = d.dev === '1'; pintarForm(); }
+  else if ('fcat' in d) { form.cat = d.fcat; pintarForm(); }
+  else if (d.tema) { store.set('tema', d.tema); tema(); b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  else if (d.exp) exportar(d.exp);
 });
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'buscar') pintarMovs();
+  if ('pesos' in ev.target.dataset) { const n = pesos(ev.target.value); ev.target.value = n ? clp(n) : ''; }
+});
+mq.addEventListener?.('change', tema);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cargar(); });
+tema(); render(); cargar();
 </script>
 </body>
 </html>
