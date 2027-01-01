@@ -47,6 +47,7 @@ main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px)
 .anillo{display:block;width:156px;margin:2px auto 12px;order:-1}
 .hero.con{display:flex;flex-direction:column;align-items:center;text-align:center}.hero.con>.barra{display:none}.hero.con>.fila{display:contents}.hero.con .pill{order:1;margin-top:10px}.hero.con .duo{order:2;width:100%}
 .hero .n{font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-1.2px;margin:2px 0 4px;font-family:ui-rounded,-apple-system,system-ui,"Segoe UI",sans-serif}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.hero .par .n{font-size:clamp(20px,7vw,36px);letter-spacing:-.8px;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
 .n0{background:var(--okBg);color:var(--ok)}.n1{background:var(--warnBg);color:var(--warn)}.n2{background:var(--badBg);color:var(--bad)}
 .barra{position:relative;height:10px;border-radius:6px;background:var(--soft);margin:14px 0 8px}
@@ -418,10 +419,9 @@ function pintarInicio() {
       <button class="btn" data-accion="editarTotal">Definir presupuesto del mes</button>${s ? `<p class="mut xs" style="text-align:center;margin-top:8px">Tu promedio reciente es ${clp(s)} al mes</p>` : ''}</div>`;
   } else {
     const pasado = e.gastado > e.B, txt = e.nivel === 2 ? 'Te pasaste' : e.nivel === 1 ? (e.uso >= pres.umbral ? 'Queda poco' : 'Vas muy rápido') : e.actual ? 'Vas bien' : 'Cerraste bien';
-    hero = `<div class="card hero con">${anillo(e)}<div class="fila entre"><p class="mut sm">${pasado ? 'Sobre el presupuesto' : e.actual ? 'Te queda' : 'Te sobró'}</p><span class="pill n${e.nivel}">${txt}</span></div>
-      <p class="n num">${clp(Math.abs(e.B - e.gastado))}</p>
+    hero = `<div class="card hero con">${anillo(e)}<div class="par"><div><p class="mut sm">${e.actual ? 'Has gastado' : 'Gastaste'}</p><p class="n num">${clp(e.gastado)}</p></div><div><p class="mut sm">${pasado ? 'Te pasaste por' : e.actual ? 'Te queda' : 'Te sobró'}</p><p class="n num">${clp(Math.abs(e.B - e.gastado))}</p></div></div><span class="pill n${e.nivel}">${txt}</span>
       <div class="barra"><i class="a${e.nivel}" style="width:${Math.max(0, Math.min(100, e.uso))}%"></i>${e.actual ? `<u style="left:${e.d / e.D * 100}%" title="Hoy"></u>` : ''}</div>
-      <p class="mut sm num">${clp(e.gastado)} de ${clp(e.B)} · ${Math.round(e.uso)}%${e.actual ? ` · día ${e.d} de ${e.D}` : ''}</p>
+      <p class="mut sm num">Presupuesto ${clp(e.B)}${e.actual ? ` · día ${e.d} de ${e.D}` : ''}</p>
       ${e.actual ? `<div class="duo"><div><b>${clp(e.diario)}</b><span class="mut xs">puedes gastar por día</span></div><div><b class="${e.proy > e.B ? 'sube' : ''}">${clp(e.proy)}</b><span class="mut xs">cierre estimado</span></div></div>` : ''}</div>`;
   }
   const avisos = [];
