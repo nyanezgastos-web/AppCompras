@@ -279,10 +279,22 @@ function variable(k, rec) {
   const fijos = new Set(rec.map(r => r.nombre)), tope = pres.total ? pres.total * .15 : Infinity;
   return suma(delMes(k).filter(c => !FIJAS.includes(c.categoria) && !fijos.has(tiendaDe(c)) && c.monto < tope), c => c.monto);
 }
+/** Pagos de la tarjeta: no son gasto, solo se informan. Desde el día 20 cubren ese mismo mes; antes, el mes anterior. */
+const mesPrevio = k => +k.slice(5, 7) === 1 ? `${k.slice(0, 4) - 1}-12` : `${k.slice(0, 4)}-${p2(k.slice(5, 7) - 1)}`;
+const pagosTarjetaDe = k => (data.pagosTarjeta || []).filter(p => (+p.fecha.slice(8, 10) >= 20 ? p.fecha.slice(0, 7) : mesPrevio(p.fecha.slice(0, 7))) === k);
+function tarjetaCredito(e) {
+  if (!data.pagosTarjeta) return '';                  // el servidor aún no los envía
+  const bloque = k => {
+    const l = pagosTarjetaDe(k), nom = MESL[+k.slice(5, 7) - 1]; if (!l.length) return '';
+    return `<div class="it"><span class="em">✅</span><span class="t"><b>Tarjeta de ${nom}: pagada</b>${l.map(p => `<span>${esc(p.tipo)}${p.usd ? ` (USD ${p.usd.toLocaleString('es-CL', { minimumFractionDigits: 2 })})` : ''} · ${fechaCorta(p.fecha)} · ${clp(p.monto)}</span>`).join('')}</span><span class="num">${clp(suma(l, p => p.monto))}</span></div>`;
+  };
+  const ant = mesPrevio(e.k), h = bloque(ant) || (e.actual ? `<div class="it"><span class="em">⏳</span><span class="t"><b>Tarjeta de ${MESL[+ant.slice(5, 7) - 1]}</b><span>Aún no llega el comprobante de pago</span></span></div>` : ''), t = h + bloque(e.k);
+  return t ? `<div class="card"><h2>💳 Pago de la tarjeta</h2>${t}<p class="mut xs" style="margin-top:8px">No se suma a los gastos del mes: esas compras ya están contadas.</p></div>` : '';
+}
 /** Pagos de un mes: los que anotó el usuario más los que la app detecta sola. */
 function pagosDe(k, rec = recurrentes()) {
   const hoy = claveMes(0), suyos = new Set(pres.pagos.map(p => tienda(p.nombre))), hecho = n => delMes(k).some(c => c.monto > 0 && tiendaDe(c) === n);
-  return [...pres.pagos.filter(p => p.mes ? p.mes === k : k >= (p.desde || '')).map(p => ({ ...p, dia: Math.min(p.dia, diasDe(k)), pagado: p.pagado === k || hecho(tienda(p.nombre)) })),
+  return [...pres.pagos.filter(p => p.mes ? p.mes === k : k >= (p.desde || '')).map(p => ({ ...p, dia: Math.min(p.dia, diasDe(k)), pagado: p.pagado === k || hecho(tienda(p.nombre)) || (!!p.tarjeta && pagosTarjetaDe(p.dia >= 20 ? k : mesPrevio(k)).length > 0) })),
     ...rec.filter(r => !suyos.has(r.nombre)).map(r => ({ nombre: r.nombre, monto: r.monto, cat: r.cat, dia: Math.min(r.dia, diasDe(k)), pagado: k === hoy && r.pagado, auto: true }))].sort((a, b) => a.dia - b.dia);
 }
 function estadoMes(off) {
@@ -424,7 +436,7 @@ function pintarInicio() {
   $('v-inicio').innerHTML = `<div class="top"><h1>Inicio</h1><div class="fila" style="gap:0"><button class="ico" id="sync" data-accion="sync" aria-label="Leer correos ahora"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg></button>
     <button class="ico" data-accion="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>${navMes()}
     ${cfg.url ? '' : '<button class="aviso n1" data-accion="ajustes"><span><b>Falta conectar tu planilla</b>Agrega la URL y el token en Ajustes</span></button>'}
-    ${hero}${tarjetasIngresos(e)}${avisos.map(([n, t, s, a]) => `<button class="aviso n${n}" ${a}><span><b>${t}</b>${s}</span></button>`).join('')}
+    ${hero}${tarjetaCredito(e)}${tarjetasIngresos(e)}${avisos.map(([n, t, s, a]) => `<button class="aviso n${n}" ${a}><span><b>${t}</b>${s}</span></button>`).join('')}
     ${e.actual ? tarjetaPagos(e) : ''}
     <div class="card"><h2>Cómo va el mes</h2>${e.items.length ? graficoAcum(e) : '<p class="vacio">Sin movimientos este mes</p>'}</div>
     ${cats.length ? `<div class="card"><h2>¿Dónde está tu plata?</h2>${torta(cats, colorCat(), 'cat')}<p class="mut xs" style="text-align:center">Toca una categoría para ver sus tiendas</p>${listaTorta(cats, colorCat(), ([c, v]) => filaCat(c, v, e.gastado, colorCat()), ['categoría', 'categorías'])}</div>
